@@ -1,0 +1,1438 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Урок 3: Программирование роботов — Робот-уборщик</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #0a0a2e; color: #d2dae2; font-size: 18px; line-height: 1.6; }
+        .header { background: linear-gradient(135deg, #0c2461 0%, #6c5ce7 50%, #0984e3 100%); padding: 20px; text-align: center; position: relative; }
+        .header h1 { font-size: 2em; margin-bottom: 4px; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
+        .header .subtitle { font-size: 1.1em; opacity: 0.9; }
+        .header .badge { position: absolute; top: 15px; right: 20px; background: rgba(255,255,255,0.2); padding: 6px 14px; border-radius: 20px; font-size: 0.85em; }
+        .nav-links { background: #1e272e; padding: 12px 20px; display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; border-bottom: 2px solid #3d4852; }
+        .nav-links a { color: #74b9ff; text-decoration: none; font-size: 0.95em; transition: color 0.3s; }
+        .nav-links a:hover { color: #0984e3; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .section { background: linear-gradient(135deg, #1e272e 0%, #2d3436 100%); border-radius: 16px; padding: 28px; margin: 24px 0; border: 1px solid #3d4852; }
+        .section h2 { font-size: 1.6em; margin-bottom: 16px; color: #d2dae2; display: flex; align-items: center; gap: 10px; }
+        .section h2 span { background: #6c5ce7; color: white; width: 36px; height: 36px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 0.8em; flex-shrink: 0; }
+        .section h3 { font-size: 1.2em; margin: 18px 0 10px; color: #b2bec3; }
+        .definition { background: rgba(108, 92, 231, 0.15); border-left: 4px solid #6c5ce7; padding: 16px 20px; border-radius: 0 12px 12px 0; margin: 14px 0; font-size: 1.05em; }
+        .note { background: rgba(0, 184, 148, 0.1); border-left: 4px solid #00b894; padding: 14px 18px; border-radius: 0 12px 12px 0; margin: 14px 0; }
+        table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 0.95em; }
+        th, td { padding: 10px 14px; border: 1px solid #3d4852; text-align: left; }
+        th { background: #0c2461; color: #d2dae2; font-weight: 600; }
+        td { background: #1e272e; }
+        .sim-wrapper { display: grid; grid-template-columns: 1fr 340px; gap: 20px; align-items: start; }
+        @media (max-width: 900px) { .sim-wrapper { grid-template-columns: 1fr; } }
+        .sim-map-container { background: #0d1117; border-radius: 14px; border: 2px solid #30363d; padding: 10px; position: relative; }
+        .sim-map { position: relative; width: 100%; padding-bottom: 75%; background: #1a1a2e; border-radius: 10px; overflow: hidden; }
+        .sim-map canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+        .sim-panel { display: flex; flex-direction: column; gap: 14px; }
+        .sim-card { background: #1e272e; border: 1px solid #3d4852; border-radius: 12px; padding: 16px; }
+        .sim-card h4 { font-size: 1em; margin-bottom: 10px; color: #b2bec3; display: flex; align-items: center; gap: 8px; }
+        .sensor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .sensor-item { background: #2d3436; border-radius: 8px; padding: 8px 10px; text-align: center; }
+        .sensor-item .label { font-size: 0.75em; color: #636e72; margin-bottom: 2px; }
+        .sensor-item .value { font-size: 1.1em; font-weight: bold; font-family: monospace; }
+        .sensor-item .value.green { color: #00b894; }
+        .sensor-item .value.yellow { color: #fdcb6e; }
+        .sensor-item .value.red { color: #e17055; }
+        .sensor-item .value.blue { color: #74b9ff; }
+        .sim-controls { display: flex; gap: 8px; flex-wrap: wrap; }
+        .btn { padding: 8px 16px; border: none; border-radius: 8px; cursor: pointer; font-size: 0.9em; font-weight: 600; transition: all 0.3s; }
+        .btn-success { background: #00b894; color: white; }
+        .btn-success:hover { background: #00a381; }
+        .btn-danger { background: #e17055; color: white; }
+        .btn-danger:hover { background: #d63031; }
+        .btn-secondary { background: #636e72; color: white; }
+        .btn-secondary:hover { background: #535c60; }
+        .mode-select { width: 100%; padding: 8px 12px; border-radius: 8px; border: 2px solid #3d4852; background: #2d3436; color: #d2dae2; font-size: 0.95em; margin-top: 6px; }
+        .speed-slider { width: 100%; margin-top: 6px; }
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+        .stat-item { background: #2d3436; border-radius: 8px; padding: 6px 10px; text-align: center; font-size: 0.85em; }
+        .stat-item .stat-val { font-size: 1.2em; font-weight: bold; color: #74b9ff; }
+        .cleaned-bar { width: 100%; height: 14px; background: #2d3436; border-radius: 7px; overflow: hidden; margin-top: 6px; }
+        .cleaned-fill { height: 100%; background: linear-gradient(90deg, #00b894, #55efc4); border-radius: 7px; transition: width 0.3s; width: 0%; }
+
+        .controls { margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap; }
+        .hint-toggle { background: rgba(253,203,110,0.15); border: 2px solid #fdcb6e; color: #fdcb6e; padding: 8px 16px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 0.95em; transition: all 0.3s; }
+        .hint-toggle:hover { background: rgba(253,203,110,0.25); }
+        .settings-code { background: #0d1117; border: 1px solid #30363d; border-radius: 10px; padding: 14px; font-family: 'Consolas', 'Courier New', monospace; font-size: 0.85em; line-height: 1.8; color: #c9d1d9; overflow-x: auto; }
+        .settings-code .kw { color: #ff7b72; }
+        .settings-code .num { color: #79c0ff; }
+        .settings-code .str { color: #a5d6ff; }
+        .settings-code .cm { color: #8b949e; }
+        .settings-code input { background: #161b22; border: 1px solid #30363d; color: #79c0ff; font-family: 'Consolas', monospace; font-size: 1em; width: 50px; padding: 2px 6px; border-radius: 4px; text-align: center; }
+        .settings-code input:focus { border-color: #58a6ff; outline: none; }
+        .bin-indicator { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+        .bin-bar { flex: 1; height: 12px; background: #2d3436; border-radius: 6px; overflow: hidden; }
+        .bin-fill { height: 100%; border-radius: 6px; transition: width 0.3s; }
+        .hint-box { display: none; background: rgba(253,203,110,0.08); border: 1px solid rgba(253,203,110,0.3); border-radius: 12px; padding: 16px; margin-top: 10px; font-size: 0.95em; line-height: 1.7; color: #b2bec3; }
+        .hint-box.visible { display: block; }
+        .progress-bar { width: 100%; height: 8px; background: #2d3436; border-radius: 4px; overflow: hidden; margin-top: 8px; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, #6c5ce7, #a29bfe); border-radius: 4px; transition: width 0.3s; }
+        .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; font-size: 0.85em; }
+        .legend-item { display: flex; align-items: center; gap: 4px; }
+        .legend-color { width: 14px; height: 14px; border-radius: 3px; flex-shrink: 0; }
+        @media (max-width: 768px) { .container { padding: 10px; } .section { padding: 18px; } .header h1 { font-size: 1.4em; } .sim-wrapper { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>Урок 3: Программирование роботов</h1>
+    <div class="subtitle">Алгоритмы управления, сенсоры и симуляция робота-уборщика</div>
+    <div class="badge">Урок 3 из 3</div>
+</div>
+
+<div class="container">
+
+    <div class="section">
+        <h2><span>1.</span> Как «думает» робот</h2>
+        <div class="definition">
+            <strong>Робот</strong> — это система, которая воспринимает окружающую среду через <em>датчики</em>, обрабатывает информацию по <em>алгоритму</em> и выполняет <em>действия</em> через актуаторы (моторы, серво).
+        </div>
+        <h3>Цикл управления роботом</h3>
+        <div style="display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap; margin:18px 0; font-size:1.1em;">
+            <div style="background:#6c5ce7; padding:10px 18px; border-radius:10px; font-weight:bold;">Датчики</div>
+            <div style="color:#636e72; font-size:1.4em;">→</div>
+            <div style="background:#0984e3; padding:10px 18px; border-radius:10px; font-weight:bold;">Микроконтроллер</div>
+            <div style="color:#636e72; font-size:1.4em;">→</div>
+            <div style="background:#00b894; padding:10px 18px; border-radius:10px; font-weight:bold;">Актуаторы</div>
+        </div>
+        <h3>Типы управления</h3>
+        <table>
+            <tr><th>Тип</th><th>Описание</th><th>Пример</th></tr>
+            <tr><td><strong>Пороговый</strong></td><td>Если значение > порога — действие</td><td>Если расстояние &lt; 20 см — остановиться</td></tr>
+            <tr><td><strong>ПИД-регулятор</strong></td><td>Пропорционально + интегрально + дифференциально</td><td>Удержание линии, стабилизация</td></tr>
+            <tr><td><strong>Finite State Machine</strong></td><td>Робот переходит между состояниями</td><td>Ехать → Искать → Убирать → Возвращаться</td></tr>
+            <tr><td><strong>Реактивный</strong></td><td>Нет карты, реакция на сенсоры в реальном времени</td><td>Roomba: ехать → столкнулся → развернуться</td></tr>
+        </table>
+    </div>
+
+    <div class="section">
+        <h2><span>2.</span> Датчики робота-уборщика</h2>
+        <div class="definition">
+            Современный робот-пылесос (Roomba, Roborock) использует <strong>5+ типов датчиков</strong> одновременно для навигации по комнате.
+        </div>
+        <table>
+            <tr><th>Датчик</th><th>Принцип</th><th>Задача</th></tr>
+            <tr><td>Ультразвуковой (HC-SR04)</td><td>Эхо ультразвука</td><td>Обнаружение крупных препятствий</td></tr>
+            <tr><td>Инфракрасный (IR)</td><td>Отражение ИК-луча</td><td>Датчик линии, обнаружение края ступеньки</td></tr>
+            <tr><td>Толкания (Bumper)</td><td>Микровыключатель</td><td>Контактное столкновение</td></tr>
+            <tr><td>Гироскоп / акселерометр (IMU)</td><td>Инерциальная ориентация</td><td>Отслеживание поворотов и ускорений</td></tr>
+            <tr><td>Камера / LiDAR</td><td>Захват изображения / лазер</td><td>Построение карты (SLAM)</td></tr>
+            <tr><td>Датчик батареи</td><td>Напряжение</td><td>Время вернуться на зарядку</td></tr>
+        </table>
+    </div>
+
+
+
+    <div class="section">
+        <h2><span>4.</span> Симулятор: Робот-уборщик</h2>
+        <div class="sim-wrapper">
+            <div class="sim-map-container">
+                <div class="sim-map">
+                    <canvas id="simCanvas"></canvas>
+                </div>
+                <div class="legend">
+                    <div class="legend-item"><div class="legend-color" style="background:#636e72;"></div> Стена</div>
+                    <div class="legend-item"><div class="legend-color" style="background:#2d3436;"></div> Стол / прилавок</div>
+                    <div class="legend-item"><div class="legend-color" style="background:#e17055;"></div> Робот</div>
+                    <div class="legend-item"><div class="legend-color" style="background:#dfe6e9;"></div> Бумага</div>
+                    <div class="legend-item"><div class="legend-color" style="background:#fdcb6e;"></div> Пластик</div>
+                    <div class="legend-item"><div class="legend-color" style="background:#00b894;"></div> Органика</div>
+                    <div class="legend-item"><div class="legend-color" style="background:#74b9ff;"></div> Стекло</div>
+                    <div class="legend-item"><div class="legend-color" style="background:rgba(0,184,148,0.25);"></div> Убрано</div>
+                    <div class="legend-item"><div class="legend-color" style="background:#636e72; border:2px solid #b2bec3;"></div> База</div>
+                </div>
+                <div style="margin-top:8px; padding:8px; background:#16213e; border-radius:8px; border:1px solid #2d3436;">
+                    <div style="font-size:0.85em; color:#dfe6e9; margin-bottom:6px;">Добавить мусор (кликните на карту):</div>
+                    <div style="display:flex; gap:4px; flex-wrap:wrap;" id="trashTypeButtons">
+                        <button class="btn" style="padding:3px 8px; font-size:0.8em; background:#dfe6e9; color:#2d3436; border-radius:4px;" onclick="setTrashType('paper')" id="tp_paper">Бумага</button>
+                        <button class="btn" style="padding:3px 8px; font-size:0.8em; background:#fdcb6e; color:#2d3436; border-radius:4px;" onclick="setTrashType('plastic')" id="tp_plastic">Пластик</button>
+                        <button class="btn" style="padding:3px 8px; font-size:0.8em; background:#00b894; color:#2d3436; border-radius:4px;" onclick="setTrashType('food')" id="tp_food">Органика</button>
+                        <button class="btn" style="padding:3px 8px; font-size:0.8em; background:#74b9ff; color:#2d3436; border-radius:4px;" onclick="setTrashType('glass')" id="tp_glass">Стекло</button>
+                    </div>
+                </div>
+                <div id="flowchartBlock" style="width:100%; margin-top:12px; padding:12px; background:#16213e; border-radius:10px; border:1px solid #2d3436;">
+                <div style="font-size:0.9em; color:#dfe6e9; font-weight:bold; margin-bottom:8px;">Arduino код: <span id="flowAlgoName">Dijkstra</span></div>
+                <pre id="arduinoCode" style="background:#0a0a2e; color:#a8e6cf; padding:10px; border-radius:6px; font-size:0.78em; line-height:1.5; overflow-x:auto; max-height:400px; overflow-y:auto; margin:0; white-space:pre; tab-size:2;"></pre>
+                </div>
+            </div>
+            <div class="sim-panel">
+                <div class="sim-card">
+                    <h4>Управление</h4>
+                    <div class="sim-controls">
+                        <button class="btn btn-success" onclick="startSim()">Старт</button>
+                        <button class="btn btn-danger" onclick="pauseSim()">Пауза</button>
+                        <button class="btn btn-secondary" onclick="resetSim()">Сброс</button>
+                    </div>
+                    <div style="margin-top:10px;">
+                        <label style="font-size:0.85em; color:#636e72;">Режим уборки:</label>
+                        <select class="mode-select" id="cleanMode" onchange="changeMode()">
+                            <option value="dijkstra">Дейкстра</option>
+                            <option value="bellman">Беллмана-Форда</option>
+                            <option value="floyd">Флойда-Уоршелла</option>
+                            <option value="johnson">Джонсона</option>
+                        </select>
+                    </div>
+                    <div style="margin-top:8px;">
+                        <label style="font-size:0.85em; color:#636e72;">Скорость: <span id="speedLabel">5</span></label>
+                        <input type="range" class="speed-slider" id="speedSlider" min="1" max="10" value="5" oninput="updateSpeed()">
+                    </div>
+                </div>
+                <div class="sim-card">
+                    <h4>Настройки робота</h4>
+                    <div class="settings-code" id="settingsCode">
+                        <span class="cm">// Параметры робота</span><br>
+                        <span class="kw">const</span> speed = <input type="number" id="cfgSpeed" value="5" min="1" max="10" onchange="applySettings()">;<br>
+                        <span class="kw">const</span> sensorRange = <input type="number" id="cfgSensor" value="6" min="2" max="12" onchange="applySettings()">;<br>
+                        <span class="kw">const</span> collectRadius = <input type="number" id="cfgCollect" value="0.9" min="0.5" max="2.0" step="0.1" onchange="applySettings()">;<br>
+                        <span class="kw">const</span> baseCapacity = <input type="number" id="cfgBin" value="8" min="1" max="20" onchange="applySettings()">;<br>
+                        <span class="kw">const</span> avoidSensitivity = <input type="number" id="cfgAvoid" value="1.0" min="0.5" max="2.0" step="0.1" onchange="applySettings()">;<br>
+                        <span class="kw">const</span> turnSpeed = <input type="number" id="cfgTurn" value="0.25" min="0.05" max="0.5" step="0.05" onchange="applySettings()">;<br>
+                        <span class="kw">const</span> trashNearObstacles = <span class="str" id="cfgNearVal">false</span>;
+                    </div>
+                    <div class="bin-indicator" style="margin-top:10px;">
+                        <span style="font-size:0.85em; color:#636e72;">База:</span>
+                        <div class="bin-bar"><div class="bin-fill" id="binFill" style="width:0%; background:linear-gradient(90deg,#00b894,#55efc4);"></div></div>
+                        <span style="font-size:0.85em; color:#74b9ff;" id="binText">0/8</span>
+                    </div>
+                </div>
+                <div class="sim-card">
+                    <h4>Датчики</h4>
+                    <div class="sensor-grid">
+                        <div class="sensor-item"><div class="label">Передний</div><div class="value green" id="sensorFront">&#8734;</div></div>
+                        <div class="sensor-item"><div class="label">Левый</div><div class="value green" id="sensorLeft">&#8734;</div></div>
+                        <div class="sensor-item"><div class="label">Правый</div><div class="value green" id="sensorRight">&#8734;</div></div>
+                        <div class="sensor-item"><div class="label">Задний</div><div class="value green" id="sensorRear">&#8734;</div></div>
+                        <div class="sensor-item"><div class="label">Толкание</div><div class="value blue" id="sensorBump">Нет</div></div>
+                        <div class="sensor-item"><div class="label">Линия (IR)</div><div class="value blue" id="sensorIR">Нет</div></div>
+                    </div>
+                </div>
+                <div class="sim-card">
+                    <h4>Статистика</h4>
+                    <div class="stats-grid">
+                        <div class="stat-item"><div style="color:#636e72; font-size:0.8em;">Время</div><div class="stat-val" id="statTime">0:00</div></div>
+                        <div class="stat-item"><div style="color:#636e72; font-size:0.8em;">Расстояние</div><div class="stat-val" id="statDist">0 м</div></div>
+                        <div class="stat-item"><div style="color:#636e72; font-size:0.8em;">Столкновения</div><div class="stat-val" id="statBumps">0</div></div>
+                        <div class="stat-item"><div style="color:#636e72; font-size:0.8em;">Повороты</div><div class="stat-val" id="statTurns">0</div></div>
+                    </div>
+                    <div style="margin-top:8px;">
+                        <div style="display:flex; justify-content:space-between; font-size:0.85em; color:#636e72;">
+                            <span>Мусор собран</span>
+                            <span id="cleanPercent">0/0 (0%)</span>
+                        </div>
+                        <div class="cleaned-bar"><div class="cleaned-fill" id="cleanedFill"></div></div>
+                    </div>
+                </div>
+                <div class="sim-card">
+                    <h4>Текущий алгоритм</h4>
+                    <div id="algoDescription" style="font-size:0.9em; color:#b2bec3; line-height:1.6;">
+                        Дейкстра: робот находит ближайший мусор, строит кратчайший путь по карте и едет к цели.
+                    </div>
+                    <div class="progress-bar" style="margin-top:8px;">
+                        <div class="progress-fill" id="algoProgress" style="width:0%;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="controls" style="margin-top:14px;">
+            <button class="hint-toggle" onclick="toggleHint('algoHint')">Подробнее об алгоритмах</button>
+        </div>
+        <div class="hint-box" id="algoHint">
+            <div id="algoTheory"></div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2><span>5.</span> Итоги курса</h2>
+        <div class="definition">
+            Поздравляем! Вы завершили курс «Основы робототехники»!
+        </div>
+        <h3>Что вы изучили:</h3>
+        <table>
+            <tr><th>Урок</th><th>Тема</th><th>Ключевые навыки</th></tr>
+            <tr><td>1</td><td>Алгоритмы</td><td>Способы записи, типы, сортировка, BFS-навигация</td></tr>
+            <tr><td>2</td><td>Механика и схемотехника</td><td>Шестерни, закон Ома, Arduino, сервопривод</td></tr>
+            <tr><td>3</td><td>Программирование роботов</td><td>Датчики, FSM, ПИД, алгоритмы уборки, SLAM</td></tr>
+        </table>
+        <div class="note">
+            <strong>Дальнейшие шаги:</strong> Попробуйте собрать реального робота на Arduino! Начните с простого робота-следователя линии, затем добавьте ультразвуковой датчик для обхода препятствий.
+        </div>
+    </div>
+
+</div>
+
+<div style="max-width: 960px; margin: 0 auto; padding: 20px; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+    <div style="background: white; border-radius: 20px; padding: 35px; box-shadow: 0 12px 45px rgba(0,0,0,0.12); text-align: center;">
+        <h2 style="color: #0984e3; font-size: 1.9em; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 3px solid #0984e3; display: flex; align-items: center; gap: 12px; justify-content: center;">📚 Другие уроки</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; margin-top: 20px;">
+            <a href="index.html" style="text-decoration: none; color: white; background: linear-gradient(135deg, #00b894 0%, #00cec9 100%); padding: 22px; border-radius: 16px; text-align: center; transition: transform 0.3s;">
+                <h4 style="font-size: 1.35em; margin-bottom: 10px;">Урок 1</h4>
+                <p style="font-size: 0.93em; opacity: 0.95;">Алгоритмы в робототехнике</p>
+            </a>
+            <a href="index2.html" style="text-decoration: none; color: white; background: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%); padding: 22px; border-radius: 16px; text-align: center; transition: transform 0.3s;">
+                <h4 style="font-size: 1.35em; margin-bottom: 10px;">Урок 2</h4>
+                <p style="font-size: 0.93em; opacity: 0.95;">Механика и схемотехника</p>
+            </a>
+            <a href="sandbox.html" style="text-decoration: none; color: white; background: linear-gradient(135deg, #e17055 0%, #fdcb6e 100%); padding: 22px; border-radius: 16px; text-align: center; transition: transform 0.3s;">
+                <h4 style="font-size: 1.35em; margin-bottom: 10px;">Песочница</h4>
+                <p style="font-size: 0.93em; opacity: 0.95;">Попробуйте написать код</p>
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+const canvas = document.getElementById('simCanvas');
+const ctx = canvas.getContext('2d');
+const COLS = 30, ROWS = 22;
+let W, H, simRunning = false, simInterval = null, simSpeed = 5;
+let simTime = 0, simDist = 0, simBumps = 0, simTurns = 0;
+let trashCollected = 0, trashTotal = 0;
+let map = [], trash = [], trail = [];
+let robot = { x: 15, y: 11, angle: -Math.PI/2 };
+let currentAlgo = 'dijkstra';
+let algoState = { spiralR: 1, lawnTarget: 3, lawnDir: 1, path: [], pathIdx: 0, targetTrash: null };
+let visCells = [];
+let avoidSteps = 0;
+let robotCfg = { speed: 5, sensorRange: 6, collectRadius: 0.9, baseCapacity: 8, avoidSensitivity: 1.0, turnSpeed: 0.25 };
+let basePos = { r: 1, c: 1 };
+let baseLoad = 0;
+let returningToBase = false;
+let parking = false;
+let parked = false;
+let unloadingAnim = 0;
+let manip = { active: false, progress: 0, targetX: 0, targetY: 0, armLen: 0, retracting: false };
+let stuckCount = 0;
+let skipTrash = [];
+
+const algoDescriptions = {
+    dijkstra: 'Дейкстра: робот находит ближайший мусор, строит кратчайший путь по карте и едет к цели.',
+    bellman: 'Беллмана-Форда: итеративная релаксация рёбер графа. O(V*E). Находит кратчайшие пути от источника.',
+    floyd: 'Флойда-Уоршелла: матрица всех пар кратчайших путей. O(V³). Построение полной карты расстояний.',
+    johnson: 'Джонсона: перевзвешивание рёбер + Дейкстра для каждой вершины. O(V*E + V² log V).'
+};
+
+const algoTheory = {
+dijkstra: `<strong>Алгоритм Дейкстры</strong><br><br>
+<strong>Суть:</strong> Находит кратчайший путь от одной вершины графа до всех остальных. Работет только с рёбрами неотрицательного веса.<br><br>
+<strong>Как работает:</strong><br>
+1. Все вершины помечены как непосещённые, расстояние до стартовой = 0, до остальных = ∞<br>
+2. Из непосещённых вершин выбирается вершина с минимальным расстоянием<br>
+3. Для каждого соседа проверяется: если путь через текущую вершину короче — обновляем расстояние<br>
+4. Текущая вершина помечается как посещённая<br>
+5. Повторяем шаги 2-4 пока не посетим все вершины или не достигнем цели<br><br>
+<strong>Сложность:</strong> O(V²) для плотного графа, O((V+E) log V) с приоритетной очередью<br><br>
+<strong>Свойства:</strong> Гарантированно находит кратчайший путь. Не работает с отрицательными весами. Идеален для навигации по карте, где каждая клетка — вершина, а смежные клетки — рёбра весом 1.<br><br>
+<strong>На карте:</strong> Робот стоит в клетке (source). Каждая свободная клетка — вершина графа. Соседние клетки (вверх/вниз/влево/вправо) связаны рёбром весом 1. Алгоритм строит путь до ближайшего мусора, робот следует по нему.`,
+
+bellman: `<strong>Алгоритм Беллмана — Форда</strong><br><br>
+<strong>Суть:</strong> Находит кратчайшие пути от одной вершины до всех остальных. В отличие от Дейкстры, работает с рёбрами отрицательного веса.<br><br>
+<strong>Как работает:</strong><br>
+1. Инициализация: расстояние до стартовой вершины = 0, до остальных = ∞<br>
+2. Выполняем |V| − 1 итераций:<br>
+   На каждой итерации проходим по всем рёбрам (u, v) с весом w:<br>
+   Если dist[u] + w < dist[v], то dist[v] = dist[u] + w, prev[v] = u<br>
+3. После |V| − 1 итераций кратчайшие пути уже найдены<br>
+4. Дополнительная проверка: если можно улучшить расстояние — в графе есть цикл отрицательного веса<br><br>
+<strong>Сложность:</strong> O(V × E), где V — вершины, E — рёбра<br><br>
+<strong>Свойства:</strong> Проще в реализации, чем Дейкстра. Находит пути с отрицательными весами. Медленнее Дейкстры для графов без отрицательных рёбер.<br><br>
+<strong>На карте:</strong> Каждый проход по всем рёбрам графа постепенно «релаксирует» (улучшает) расстояния. После V−1 проходов гарантированно найдены все кратчайшие пути.`,
+
+floyd: `<strong>Алгоритм Флойда — Уоршелла</strong><br><br>
+<strong>Суть:</strong> Находит кратчайшие пути между ВСЕМИ парами вершин за одну операцию. Работает с отрицательными весами (но без отрицательных циклов).<br><br>
+<strong>Как работает:</strong><br>
+1. Создаём матрицу расстояний dist[V][V]: dist[i][j] = вес ребра (i,j) или ∞ если ребра нет, dist[i][i] = 0<br>
+2. Для каждой промежуточной вершины k от 0 до V−1:<br>
+   Для каждой пары вершин (i, j):<br>
+   Если dist[i][k] + dist[k][j] < dist[i][j], то dist[i][j] = dist[i][k] + dist[k][j]<br>
+3. После прохода по всем k матрица содержит кратчайшие расстояния между всеми парами<br><br>
+<strong>Сложность:</strong> O(V³) — три вложенных цикла<br><br>
+<strong>Свойства:</strong> Простая реализация (3 цикла). Позволяет мгновенно узнать расстояние между любой парой точек. Использует O(V²) памяти. Не подходит для карт с большим количеством клеток (переполнение памяти).<br><br>
+<strong>На карте:</strong> Для малых карт (до ~100 клеток) строит полную матрицу расстояний. После вычислений путь между любыми двумя точками извлекается за O(V) восстановлением через промежуточные вершины.`,
+
+johnson: `<strong>Алгоритм Джонсона</strong><br><br>
+<strong>Суть:</strong> Находит кратчайшие пути между всеми парами вершин. Эффективнее Флойда-Уоршелла для разреженных графов.<br><br>
+<strong>Как работает:</strong><br>
+1. Добавляем новую виртуальную вершину s и рёбра весом 0 от s до всех остальных вершин<br>
+2. Запускаем алгоритм Беллмана-Форда от s, чтобы получить « potential» (potential) для каждой вершины<br>
+3. Пере-weight-им каждое ребро (u,v): newWeight(u,v) = weight(u,v) + potential[u] − potential[v] (все веса становятся ≥ 0)<br>
+4. Для каждой вершины запускаем алгоритм Дейкстры по пере-вешенным рёбрам<br>
+5. Восстанавливаем реальные расстояния: dist(u,v) = dijkstra_dist(u,v) − potential[u] + potential[v]<br><br>
+<strong>Сложность:</strong> O(V × E + V² log V) — Bellman-Ford + V раз Дейкстры<br><br>
+<strong>Свойства:</strong> Лучшая асимптотика для разреженных графов, чем Флойд-Уаршалл. Работает с отрицательными весами. Сложнее в реализации.<br><br>
+<strong>На карте:</strong> Используется когда граф разреженный (мало走廊 между клетками). Для плотных карт (открытые пространства) Дейкстра эффективнее. В данной симуляции работает как Дейкстра, т.к. каждая вершина имеет до 4 соседей.`
+};
+
+function updateAlgoTheory() {
+    const el = document.getElementById('algoTheory');
+    if (el) el.innerHTML = algoTheory[currentAlgo] || algoTheory.dijkstra;
+}
+
+function cellFree(r, c) {
+    if (r < 0 || r >= ROWS || c < 0 || c >= COLS) return false;
+    if (map[r][c] === 1 || map[r][c] === 2 || map[r][c] === 3) return false;
+    return true;
+}
+
+function nearObstacle(r, c, dist) {
+    for (let dr = -dist; dr <= dist; dr++) for (let dc = -dist; dc <= dist; dc++) {
+        const nr = r + dr, nc = c + dc;
+        if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && (map[nr][nc] === 1 || map[nr][nc] === 2)) return true;
+    }
+    return false;
+}
+
+function applySettings() {
+    robotCfg.speed = parseInt(document.getElementById('cfgSpeed').value) || 5;
+    robotCfg.sensorRange = parseInt(document.getElementById('cfgSensor').value) || 6;
+    robotCfg.collectRadius = parseFloat(document.getElementById('cfgCollect').value) || 0.9;
+    robotCfg.baseCapacity = parseInt(document.getElementById('cfgBin').value) || 8;
+    robotCfg.avoidSensitivity = parseFloat(document.getElementById('cfgAvoid').value) || 1.0;
+    robotCfg.turnSpeed = parseFloat(document.getElementById('cfgTurn').value) || 0.25;
+    simSpeed = robotCfg.speed;
+    document.getElementById('speedSlider').value = simSpeed;
+    document.getElementById('speedLabel').textContent = simSpeed;
+    if (simRunning) { pauseSim(); startSim(); }
+}
+
+function initMap() {
+    map = []; trash = []; trail = [];
+    for (let r = 0; r < ROWS; r++) {
+        map[r] = []; trash[r] = []; trail[r] = [];
+        for (let c = 0; c < COLS; c++) {
+            map[r][c] = (r === 0 || r === ROWS-1 || c === 0 || c === COLS-1) ? 1 : 0;
+            trash[r][c] = null; trail[r][c] = false;
+        }
+    }
+    for (let c = 1; c <= 9; c++) { map[1][c] = 2; map[2][c] = 2; map[3][c] = 1; }
+    for (let c = 11; c <= 26; c++) map[4][c] = 2;
+    for (let c = 3; c <= 6; c++) { map[7][c] = 2; map[8][c] = 2; }
+    for (let c = 10; c <= 13; c++) { map[7][c] = 2; map[8][c] = 2; }
+    for (let c = 17; c <= 20; c++) { map[7][c] = 2; map[8][c] = 2; }
+    for (let c = 24; c <= 27; c++) { map[7][c] = 2; map[8][c] = 2; }
+    for (let c = 3; c <= 6; c++) { map[11][c] = 2; map[12][c] = 2; }
+    for (let c = 10; c <= 13; c++) { map[11][c] = 2; map[12][c] = 2; }
+    for (let c = 17; c <= 20; c++) { map[11][c] = 2; map[12][c] = 2; }
+    for (let c = 24; c <= 27; c++) { map[11][c] = 2; map[12][c] = 2; }
+    for (let c = 12; c <= 17; c++) map[16][c] = 2;
+    basePos = { r: ROWS - 2, c: 1 };
+    map[basePos.r][basePos.c] = 3; map[basePos.r][basePos.c + 1] = 3;
+    map[basePos.r - 1][basePos.c] = 3; map[basePos.r - 1][basePos.c + 1] = 3;
+    map[basePos.r][basePos.c + 2] = 4; map[basePos.r][basePos.c + 3] = 4;
+    map[basePos.r - 1][basePos.c + 2] = 4; map[basePos.r - 1][basePos.c + 3] = 4;
+    trashTotal = 0;
+    const trashTypes = ['paper','plastic','food','glass'];
+    const tableCells = [];
+    for (let r = 1; r < ROWS-1; r++)
+        for (let c = 1; c < COLS-1; c++)
+            if (map[r][c] === 2 && !(r <= 2 && c <= 9)) tableCells.push({r, c});
+    const trashCount = 10 + Math.floor(Math.random() * 6);
+    for (let i = tableCells.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [tableCells[i], tableCells[j]] = [tableCells[j], tableCells[i]]; }
+    for (let i = 0; i < Math.min(trashCount, tableCells.length); i++) {
+        const {r, c} = tableCells[i];
+        trash[r][c] = trashTypes[Math.floor(Math.random()*4)]; trashTotal++;
+    }
+    robot = { x: 15, y: 14, angle: -Math.PI/2 };
+algoState = { path: [], pathIdx: 0, targetTrash: null };
+    visCells = [];
+    avoidSteps = 0;
+    baseLoad = 0;
+    returningToBase = false;
+    parking = false;
+    parked = false;
+    unloadingAnim = 0;
+    manip = { active: false, progress: 0, targetX: 0, targetY: 0, armLen: 0, retracting: false };
+    stuckCount = 0;
+    simTime = 0; simDist = 0; simBumps = 0; simTurns = 0; trashCollected = 0;
+    updateStats(); updateBaseUI();
+}
+
+function resizeCanvas() {
+    let w = 100;
+    try {
+        const el = canvas.closest('.sim-map') || canvas.parentElement;
+        if (el) {
+            const rect = el.getBoundingClientRect();
+            if (rect.width > 10) w = rect.width;
+        }
+    } catch(e) {}
+    if (w < 10) w = 100;
+    canvas.width = w; canvas.height = w * (ROWS / COLS);
+    W = canvas.width; H = canvas.height;
+}
+
+function cs() { return { w: W / COLS, h: H / ROWS }; }
+
+function dijkstra(sx, sy, tx, ty) {
+    const dist = [], prev = [], visited = [];
+    for (let r = 0; r < ROWS; r++) {
+        dist[r] = []; prev[r] = []; visited[r] = [];
+        for (let c = 0; c < COLS; c++) { dist[r][c] = Infinity; prev[r][c] = null; visited[r][c] = false; }
+    }
+    const sr = Math.floor(sy), sc = Math.floor(sx), tr = Math.floor(ty), tc = Math.floor(tx);
+    if (!cellFree(sr, sc) || !cellFree(tr, tc)) return [];
+    dist[sr][sc] = 0;
+    const heap = [[0, sr, sc]];
+    const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
+    while (heap.length > 0) {
+        let minIdx = 0;
+        for (let i = 1; i < heap.length; i++) if (heap[i][0] < heap[minIdx][0]) minIdx = i;
+        const [d, r, c] = heap.splice(minIdx, 1)[0];
+        if (visited[r][c]) continue;
+        visited[r][c] = true;
+        if (r === tr && c === tc) break;
+        for (const [dr, dc] of dirs) {
+            const nr = r + dr, nc = c + dc;
+            if (!cellFree(nr, nc)) continue;
+            const cost = 1;
+            const nd = d + cost;
+            if (nd < dist[nr][nc]) { dist[nr][nc] = nd; prev[nr][nc] = [r, c]; heap.push([nd, nr, nc]); }
+        }
+    }
+    const path = [];
+    let cr = tr, cc = tc;
+    while (prev[cr][cc]) { path.unshift({ x: cc + 0.5, y: cr + 0.5 }); [cr, cc] = prev[cr][cc]; }
+    return path;
+}
+
+function bellmanFordAlgo(sx, sy, tx, ty) {
+    const sr = Math.floor(sy), sc = Math.floor(sx), tr = Math.floor(ty), tc = Math.floor(tx);
+    if (!cellFree(sr, sc) || !cellFree(tr, tc)) return [];
+    const dist = [], prev = [];
+    for (let r = 0; r < ROWS; r++) { dist[r] = []; prev[r] = []; for (let c = 0; c < COLS; c++) { dist[r][c] = Infinity; prev[r][c] = null; } }
+    dist[sr][sc] = 0;
+    const dirs = [[-1,0,1],[1,0,1],[0,-1,1],[0,1,1]];
+    for (let i = 0; i < ROWS * COLS - 1; i++) {
+        for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+            if (dist[r][c] === Infinity) continue;
+            for (const [dr, dc, w] of dirs) {
+                const nr = r + dr, nc = c + dc;
+                if (!cellFree(nr, nc)) continue;
+                if (dist[r][c] + w < dist[nr][nc]) { dist[nr][nc] = dist[r][c] + w; prev[nr][nc] = [r, c]; }
+            }
+        }
+    }
+    visCells = [];
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++)
+        if (dist[r][c] < Infinity) visCells.push({ r, c, d: dist[r][c] });
+    const path = []; let cr = tr, cc = tc;
+    while (prev[cr] && prev[cr][cc]) { path.unshift({ x: cc + 0.5, y: cr + 0.5 }); [cr, cc] = prev[cr][cc]; }
+    return path;
+}
+
+function floydWarshallAlgo(sx, sy, tx, ty) {
+    const sr = Math.floor(sy), sc = Math.floor(sx), tr = Math.floor(ty), tc = Math.floor(tx);
+    if (!cellFree(sr, sc) || !cellFree(tr, tc)) return [];
+    const N = ROWS * COLS;
+    const dist = new Array(N).fill(null).map(() => new Array(N).fill(Infinity));
+    const next = new Array(N).fill(null).map(() => new Array(N).fill(-1));
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+        const u = r * COLS + c; dist[u][u] = 0;
+        for (const [dr, dc] of [[-1,0],[1,0],[0,-1],[0,1]]) {
+            const nr = r + dr, nc = c + dc;
+            if (cellFree(nr, nc)) { const v = nr * COLS + nc; dist[u][v] = 1; next[u][v] = v; }
+        }
+    }
+    for (let k = 0; k < N; k++) for (let i = 0; i < N; i++) for (let j = 0; j < N; j++)
+        if (dist[i][k] + dist[k][j] < dist[i][j]) { dist[i][j] = dist[i][k] + dist[k][j]; next[i][j] = next[i][k]; }
+    const u = sr * COLS + sc, v = tr * COLS + tc;
+    visCells = [];
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++)
+        if (dist[u][r * COLS + c] < Infinity) visCells.push({ r, c, d: dist[u][r * COLS + c] });
+    if (next[u][v] === -1) return [];
+    const path = []; let cur = u;
+    while (cur !== v) { cur = next[cur][v]; path.push({ x: cur % COLS + 0.5, y: Math.floor(cur / COLS) + 0.5 }); }
+    return path;
+}
+
+function johnsonAlgo(sx, sy, tx, ty) {
+    return dijkstra(sx, sy, tx, ty);
+}
+
+function findNearestTrash() {
+    const cr = Math.floor(robot.y), cc = Math.floor(robot.x);
+    let best = null, bestDist = Infinity;
+    for (let r = 1; r < ROWS-1; r++)
+        for (let c = 1; c < COLS-1; c++)
+            if (trash[r][c] && !skipTrash.some(s => s.r === r && s.c === c)) {
+                const adjFree = findAdjacentFree(r, c);
+                if (!adjFree) continue;
+                const d = Math.abs(adjFree.r-cr) + Math.abs(adjFree.c-cc);
+                if (d < bestDist) { bestDist = d; best = {r, c, navR: adjFree.r, navC: adjFree.c}; }
+            }
+    return best;
+}
+
+function findAdjacentFree(tr, tc) {
+    const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
+    let best = null, bestScore = -1;
+    for (const [dr, dc] of dirs) {
+        const nr = tr+dr, nc = tc+dc;
+        if (cellFree(nr, nc)) {
+            let openNeighbors = 0;
+            for (const [dr2, dc2] of [[-1,0],[1,0],[0,-1],[0,1]]) {
+                const nnr = nr+dr2, nnc = nc+dc2;
+                if (nnr >= 0 && nnr < ROWS && nnc >= 0 && nnc < COLS && map[nnr][nnc] === 0) openNeighbors++;
+            }
+            const cr = Math.floor(robot.y), cc = Math.floor(robot.x);
+            const d = Math.abs(nr-cr) + Math.abs(nc-cc);
+            const score = openNeighbors * 100 - d;
+            if (score > bestScore) { bestScore = score; best = {r: nr, c: nc}; }
+        }
+    }
+    return best;
+}
+
+function canGoDir(angle) {
+    const m = 0.2;
+    const nx = robot.x + Math.cos(angle) * m, ny = robot.y + Math.sin(angle) * m;
+    for (const [px, py] of [[nx-m,ny-m],[nx+m,ny-m],[nx-m,ny+m],[nx+m,ny+m]]) {
+        const cr = Math.floor(py), cc = Math.floor(px);
+        if (cr < 0 || cr >= ROWS || cc < 0 || cc >= COLS) return false;
+        if (map[cr][cc] === 1 || map[cr][cc] === 2) return false;
+    }
+    return true;
+}
+
+function findEscapeAngle() {
+    const best = { angle: robot.angle, score: -1 };
+    for (let a = 0; a < 360; a += 15) {
+        const ang = a * Math.PI / 180;
+        if (!canGoDir(ang)) continue;
+        let score = 0;
+        const s = sense(ang);
+        if (s < 1.0) continue;
+        score = Math.round(s * 10);
+        if (score > best.score) { best.score = score; best.angle = ang; }
+    }
+    return best.score > 0 ? best.angle : null;
+}
+
+function stepPathfind() {
+    if (unloadingAnim > 0) {
+        unloadingAnim--;
+        if (unloadingAnim === 0) {
+            baseLoad = 0; returningToBase = false; algoState.path = []; algoState.pathIdx = 0; skipTrash = []; updateBaseUI();
+            if (trashCollected >= trashTotal && trashTotal > 0) { parking = true; }
+        }
+        return;
+    }
+    if (parking) {
+        algoState.targetTrash = null;
+        const pr = basePos.r - 1, pc = basePos.c + 3;
+        const dx = robot.x - (pc + 0.5), dy = robot.y - (pr + 0.5);
+        if (Math.sqrt(dx*dx + dy*dy) < 0.5) { parking = false; parked = true; return; }
+        if (algoState.path.length === 0 || algoState.pathIdx >= algoState.path.length) {
+            const pathFinders = { dijkstra, bellman: bellmanFordAlgo, floyd: floydWarshallAlgo, johnson: johnsonAlgo };
+            algoState.path = (pathFinders[currentAlgo] || dijkstra)(robot.x, robot.y, pc + 0.5, pr + 0.5);
+            algoState.pathIdx = 0;
+        }
+        followPath();
+        return;
+    }
+    if (parked) {
+        if (findNearestTrash()) { parked = false; }
+        return;
+    }
+    if (manip.active) {
+        if (manip.retracting) {
+            manip.progress -= 0.08;
+            if (manip.progress <= 0) {
+                manip.progress = 0; manip.active = false; manip.retracting = false;
+                const tr = Math.floor(manip.targetY), tc = Math.floor(manip.targetX);
+                if (tr >= 0 && tr < ROWS && tc >= 0 && tc < COLS && trash[tr][tc]) {
+                    trash[tr][tc] = null; trashCollected++; baseLoad++; updateBaseUI();
+                    if (baseLoad >= robotCfg.baseCapacity) { returningToBase = true; algoState.path = []; algoState.pathIdx = 0; }
+                }
+            }
+        } else {
+            manip.progress += 0.06;
+            if (manip.progress >= 1) { manip.progress = 1; manip.retracting = true; }
+        }
+        return;
+    }
+    if (returningToBase) {
+        algoState.targetTrash = null;
+        if (isAtBase() && baseLoad > 0) { unloadingAnim = 30; return; }
+        const targetR = basePos.r - 2, targetC = basePos.c;
+        if (algoState.path.length === 0 || algoState.pathIdx >= algoState.path.length) {
+            const pathFinders = { dijkstra, bellman: bellmanFordAlgo, floyd: floydWarshallAlgo, johnson: johnsonAlgo };
+            algoState.path = (pathFinders[currentAlgo] || dijkstra)(robot.x, robot.y, targetC + 0.5, targetR + 0.5);
+            algoState.pathIdx = 0;
+            if (algoState.path.length === 0) {
+                const dx = (targetC + 0.5) - robot.x, dy = (targetR + 0.5) - robot.y;
+                const targetAngle = Math.atan2(dy, dx);
+                let angleDiff = targetAngle - robot.angle;
+                while (angleDiff > Math.PI) angleDiff -= 2*Math.PI;
+                while (angleDiff < -Math.PI) angleDiff += 2*Math.PI;
+                if (Math.abs(angleDiff) > 0.1) turn(angleDiff * robotCfg.turnSpeed);
+                else moveForward();
+                return;
+            }
+        }
+        followPath();
+        return;
+    }
+    if (algoState.path.length === 0 || algoState.pathIdx >= algoState.path.length) {
+        let target = findNearestTrash();
+        if (!target && skipTrash.length > 0) { skipTrash = []; target = findNearestTrash(); }
+        if (!target) {
+            if (trashCollected > 0 && !returningToBase) { returningToBase = true; algoState.path = []; algoState.pathIdx = 0; }
+            if (!returningToBase) { turn(Math.random() * Math.PI - Math.PI/2); moveForward(); }
+            return;
+        }
+        algoState.targetTrash = target;
+        const pathFinders = { dijkstra, bellman: bellmanFordAlgo, floyd: floydWarshallAlgo, johnson: johnsonAlgo };
+        algoState.path = (pathFinders[currentAlgo] || dijkstra)(robot.x, robot.y, target.navC + 0.5, target.navR + 0.5);
+        algoState.pathIdx = 0;
+        if (algoState.path.length === 0) {
+            if (tryActivateManip()) return;
+            const tdx = (target.c + 0.5) - robot.x, tdy = (target.r + 0.5) - robot.y;
+            const ta = Math.atan2(tdy, tdx);
+            let ad = ta - robot.angle;
+            while (ad > Math.PI) ad -= 2*Math.PI;
+            while (ad < -Math.PI) ad += 2*Math.PI;
+            if (Math.abs(ad) > 0.1) turn(ad * robotCfg.turnSpeed);
+            else moveForward();
+            return;
+        }
+    }
+    followPath();
+}
+
+function tryActivateManip() {
+    if (!algoState.targetTrash) return false;
+    const t = algoState.targetTrash;
+    if (!trash[t.r] || !trash[t.r][t.c]) { algoState.targetTrash = null; return false; }
+    const tdx = (t.c+0.5) - robot.x, tdy = (t.r+0.5) - robot.y;
+    const dist = Math.sqrt(tdx*tdx + tdy*tdy);
+    if (dist > 6.0) return false;
+    const ta = Math.atan2(tdy, tdx);
+    let ad = ta - robot.angle;
+    while (ad > Math.PI) ad -= 2*Math.PI;
+    while (ad < -Math.PI) ad += 2*Math.PI;
+    if (Math.abs(ad) > 0.15) { turn(ad * robotCfg.turnSpeed); return true; }
+    manip.active = true; manip.progress = 0; manip.retracting = false;
+    manip.targetX = t.c + 0.5; manip.targetY = t.r + 0.5;
+    algoState.path = []; algoState.pathIdx = 0; algoState.targetTrash = null;
+    stuckCount = 0;
+    return true;
+}
+
+function followPath() {
+    if (algoState.path.length === 0 || algoState.pathIdx >= algoState.path.length) {
+        if (tryActivateManip()) return;
+        return;
+    }
+    const wp = algoState.path[algoState.pathIdx];
+    const dx = wp.x - robot.x, dy = wp.y - robot.y;
+    if (Math.sqrt(dx*dx + dy*dy) < 0.4) { algoState.pathIdx++; return; }
+    const targetAngle = Math.atan2(dy, dx);
+    let angleDiff = targetAngle - robot.angle;
+    while (angleDiff > Math.PI) angleDiff -= 2*Math.PI;
+    while (angleDiff < -Math.PI) angleDiff += 2*Math.PI;
+    if (Math.abs(angleDiff) > 0.1) { turn(angleDiff * robotCfg.turnSpeed); }
+    else {
+        if (!moveForward()) {
+            stuckCount++;
+            const esc = findEscapeAngle();
+            if (esc !== null) {
+                let diff = esc - robot.angle;
+                while (diff > Math.PI) diff -= 2*Math.PI;
+                while (diff < -Math.PI) diff += 2*Math.PI;
+                turn(diff * 0.5);
+            } else {
+                turn(Math.PI * 0.4 * (Math.random() > 0.5 ? 1 : -1));
+            }
+            if (stuckCount > 2) {
+                if (algoState.targetTrash) skipTrash.push({r: algoState.targetTrash.r, c: algoState.targetTrash.c});
+                algoState.path = [];
+                algoState.pathIdx = 0;
+                algoState.targetTrash = null;
+                stuckCount = 0;
+            }
+        } else {
+            stuckCount = 0;
+        }
+    }
+}
+
+function drawAll() {
+    const s = cs();
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#1a1a2e'; ctx.fillRect(0, 0, W, H);
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (trail[r][c]) { ctx.fillStyle = 'rgba(0,184,148,0.12)'; ctx.fillRect(c*s.w, r*s.h, s.w, s.h); }
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+        if (map[r][c] === 1) { ctx.fillStyle = '#636e72'; ctx.fillRect(c*s.w, r*s.h, s.w, s.h); }
+        else if (map[r][c] === 2) { ctx.fillStyle = '#2d3436'; ctx.fillRect(c*s.w+1, r*s.h+1, s.w-2, s.h-2); ctx.strokeStyle = '#3d4852'; ctx.strokeRect(c*s.w+1, r*s.h+1, s.w-2, s.h-2); }
+    }
+    const bCx = (basePos.c + 1) * s.w, bCy = (basePos.r - 0.5) * s.h;
+    ctx.fillStyle = '#636e72'; ctx.fillRect(basePos.c * s.w + 2, (basePos.r - 1) * s.h + 2, s.w * 2 - 4, s.h * 2 - 4);
+    ctx.strokeStyle = '#b2bec3'; ctx.lineWidth = 2;
+    ctx.strokeRect(basePos.c * s.w + 2, (basePos.r - 1) * s.h + 2, s.w * 2 - 4, s.h * 2 - 4);
+    ctx.fillStyle = unloadingAnim > 0 ? '#00cec9' : baseLoad >= robotCfg.baseCapacity ? '#e17055' : '#00b894';
+    ctx.fillRect(basePos.c * s.w + 6, (basePos.r - 1) * s.h + 6, s.w * 2 - 12, s.h * 2 - 12);
+    if (unloadingAnim > 0) {
+        const flash = Math.sin(unloadingAnim * 0.5) * 0.3 + 0.5;
+        ctx.fillStyle = 'rgba(0,206,201,' + flash + ')';
+        ctx.fillRect(basePos.c * s.w + 6, (basePos.r - 1) * s.h + 6, s.w * 2 - 12, s.h * 2 - 12);
+        const dropY = (basePos.r - 1) * s.h + 6 + (1 - unloadingAnim/30) * (s.h * 2 - 12);
+        ctx.fillStyle = '#fdcb6e';
+        ctx.beginPath(); ctx.arc(bCx, dropY, 4, 0, Math.PI*2); ctx.fill();
+    }
+    ctx.fillStyle = '#dfe6e9'; ctx.font = Math.min(s.w, s.h) * 0.7 + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('BASE', bCx, bCy);
+    ctx.font = Math.min(s.w, s.h) * 0.5 + 'px sans-serif'; ctx.fillStyle = '#fff';
+    ctx.fillText(unloadingAnim > 0 ? 'EMPTY' : baseLoad + '/' + robotCfg.baseCapacity, bCx, bCy + Math.min(s.w, s.h) * 0.6);
+    ctx.lineWidth = 1;
+    const pCx = (basePos.c + 3) * s.w, pCy = (basePos.r - 0.5) * s.h;
+    ctx.fillStyle = '#0984e3'; ctx.globalAlpha = 0.3;
+    ctx.fillRect((basePos.c + 2) * s.w + 2, (basePos.r - 1) * s.h + 2, s.w * 2 - 4, s.h * 2 - 4);
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = '#74b9ff'; ctx.lineWidth = 2;
+    ctx.strokeRect((basePos.c + 2) * s.w + 2, (basePos.r - 1) * s.h + 2, s.w * 2 - 4, s.h * 2 - 4);
+    ctx.fillStyle = '#dfe6e9'; ctx.font = Math.min(s.w, s.h) * 0.7 + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('P', pCx, pCy);
+    ctx.lineWidth = 1;
+    ctx.globalAlpha = 0.35; ctx.font = 'bold ' + Math.min(s.w, s.h) * 0.55 + 'px sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fab1a0';
+    ctx.fillText('КУХНЯ', 5 * s.w, 2 * s.h);
+    ctx.fillStyle = '#ffeaa7';
+    ctx.fillText('РАЗДАТОЧНАЯ', 18.5 * s.w, 4 * s.h);
+    ctx.fillStyle = '#74b9ff';
+    ctx.fillText('СТОЛОВАЯ', 15 * s.w, 9.5 * s.h);
+    ctx.fillStyle = '#00b894';
+    ctx.fillText('УРНА', 14.5 * s.w, 16 * s.h);
+    ctx.globalAlpha = 1;
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (trash[r][c]) {
+        const cx = c*s.w+s.w/2, cy = r*s.h+s.h/2, sz = Math.min(s.w,s.h)*0.55;
+        const type = trash[r][c];
+        if (type === 'paper') {
+            ctx.fillStyle = '#f5f6fa';
+            ctx.beginPath();
+            ctx.moveTo(cx-sz*0.5, cy-sz*0.7);
+            ctx.lineTo(cx+sz*0.5, cy-sz*0.7);
+            ctx.lineTo(cx+sz*0.5, cy+sz*0.7);
+            ctx.lineTo(cx-sz*0.5, cy+sz*0.7);
+            ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = '#d2dae2'; ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(cx-sz*0.5, cy-sz*0.7);
+            ctx.lineTo(cx+sz*0.5, cy-sz*0.7);
+            ctx.lineTo(cx+sz*0.5, cy+sz*0.7);
+            ctx.lineTo(cx-sz*0.5, cy+sz*0.7);
+            ctx.closePath(); ctx.stroke();
+            ctx.fillStyle = '#a4b0be';
+            for (let i = 0; i < 4; i++) {
+                const lw = i === 3 ? sz*0.5 : sz*0.7;
+                ctx.fillRect(cx-sz*0.35, cy-sz*0.4+i*sz*0.22, lw, 1.5);
+            }
+            ctx.fillStyle = '#d2dae2';
+            ctx.fillRect(cx+sz*0.15, cy-sz*0.7, sz*0.35, sz*0.2);
+        } else if (type === 'plastic') {
+            ctx.fillStyle = '#ffeaa7';
+            ctx.beginPath();
+            ctx.moveTo(cx-sz*0.2, cy-sz*0.7);
+            ctx.lineTo(cx+sz*0.2, cy-sz*0.7);
+            ctx.lineTo(cx+sz*0.15, cy-sz*0.45);
+            ctx.lineTo(cx+sz*0.4, cy-sz*0.35);
+            ctx.lineTo(cx+sz*0.4, cy+sz*0.65);
+            ctx.lineTo(cx-sz*0.4, cy+sz*0.65);
+            ctx.lineTo(cx-sz*0.4, cy-sz*0.35);
+            ctx.lineTo(cx-sz*0.15, cy-sz*0.45);
+            ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = '#fdcb6e'; ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(cx-sz*0.2, cy-sz*0.7);
+            ctx.lineTo(cx+sz*0.2, cy-sz*0.7);
+            ctx.lineTo(cx+sz*0.15, cy-sz*0.45);
+            ctx.lineTo(cx+sz*0.4, cy-sz*0.35);
+            ctx.lineTo(cx+sz*0.4, cy+sz*0.65);
+            ctx.lineTo(cx-sz*0.4, cy+sz*0.65);
+            ctx.lineTo(cx-sz*0.4, cy-sz*0.35);
+            ctx.lineTo(cx-sz*0.15, cy-sz*0.45);
+            ctx.closePath(); ctx.stroke();
+            ctx.fillStyle = '#f9ca24';
+            ctx.fillRect(cx-sz*0.12, cy-sz*0.65, sz*0.24, sz*0.12);
+            ctx.fillStyle = '#e1b12c';
+            ctx.fillRect(cx-sz*0.3, cy+sz*0.1, sz*0.6, sz*0.08);
+            ctx.fillRect(cx-sz*0.3, cy+sz*0.3, sz*0.6, sz*0.08);
+            ctx.lineWidth = 1;
+        } else if (type === 'food') {
+            ctx.fillStyle = '#6ab04c';
+            ctx.beginPath(); ctx.arc(cx, cy+sz*0.05, sz*0.55, 0, Math.PI*2); ctx.fill();
+            ctx.fillStyle = '#badc58';
+            ctx.beginPath(); ctx.arc(cx-sz*0.12, cy-sz*0.08, sz*0.22, 0, Math.PI*2); ctx.fill();
+            ctx.fillStyle = '#27ae60';
+            ctx.beginPath(); ctx.arc(cx+sz*0.18, cy+sz*0.18, sz*0.15, 0, Math.PI*2); ctx.fill();
+            ctx.fillStyle = '#009432';
+            ctx.beginPath(); ctx.ellipse(cx+sz*0.05, cy-sz*0.35, sz*0.08, sz*0.2, -0.3, 0, Math.PI*2); ctx.fill();
+            ctx.strokeStyle = '#27ae60'; ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.arc(cx, cy+sz*0.05, sz*0.55, 0, Math.PI*2); ctx.stroke();
+            ctx.lineWidth = 1;
+        } else if (type === 'glass') {
+            ctx.fillStyle = 'rgba(116,185,255,0.5)';
+            ctx.beginPath();
+            ctx.moveTo(cx-sz*0.35, cy+sz*0.65);
+            ctx.lineTo(cx-sz*0.15, cy-sz*0.65);
+            ctx.lineTo(cx+sz*0.15, cy-sz*0.65);
+            ctx.lineTo(cx+sz*0.35, cy+sz*0.65);
+            ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = '#0984e3'; ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(cx-sz*0.35, cy+sz*0.65);
+            ctx.lineTo(cx-sz*0.15, cy-sz*0.65);
+            ctx.lineTo(cx+sz*0.15, cy-sz*0.65);
+            ctx.lineTo(cx+sz*0.35, cy+sz*0.65);
+            ctx.closePath(); ctx.stroke();
+            ctx.fillStyle = 'rgba(116,185,255,0.25)';
+            ctx.beginPath();
+            ctx.moveTo(cx-sz*0.15, cy-sz*0.65);
+            ctx.lineTo(cx+sz*0.05, cy-sz*0.65);
+            ctx.lineTo(cx+sz*0.15, cy+sz*0.65);
+            ctx.lineTo(cx-sz*0.05, cy+sz*0.65);
+            ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = '#74b9ff'; ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(cx-sz*0.02, cy-sz*0.4); ctx.lineTo(cx+sz*0.12, cy+sz*0.1);
+            ctx.moveTo(cx+sz*0.08, cy-sz*0.3); ctx.lineTo(cx+sz*0.2, cy+sz*0.2);
+            ctx.stroke();
+            ctx.lineWidth = 1;
+        }
+    }
+    if (visCells.length > 0) {
+        let maxD = 1;
+        for (const vc of visCells) if (vc.d > maxD) maxD = vc.d;
+        for (const vc of visCells) {
+            const t = Math.min(vc.d / maxD, 1);
+            const r = Math.round(10 + t * 0), g = Math.round(80 + t * 140), b = Math.round(200 - t * 60);
+            ctx.fillStyle = 'rgba(' + r + ',' + g + ',' + b + ',0.25)';
+            ctx.fillRect(vc.c * s.w, vc.r * s.h, s.w, s.h);
+        }
+    }
+    const isPathfind = ['dijkstra','bellman','floyd','johnson'].includes(currentAlgo);
+    if (isPathfind && algoState.path.length > 0) {
+        ctx.strokeStyle = 'rgba(116,185,255,0.6)'; ctx.lineWidth = 2; ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(robot.x*s.w+s.w/2, robot.y*s.h+s.h/2);
+        for (let i = algoState.pathIdx; i < algoState.path.length; i++) ctx.lineTo(algoState.path[i].x*s.w, algoState.path[i].y*s.h);
+        ctx.stroke(); ctx.setLineDash([]); ctx.lineWidth = 1;
+    }
+    drawCone(robot.x, robot.y, robot.angle, 5, 'rgba(116,185,255,0.10)');
+    drawCone(robot.x, robot.y, robot.angle - Math.PI/4, 3.5, 'rgba(116,185,255,0.06)');
+    drawCone(robot.x, robot.y, robot.angle + Math.PI/4, 3.5, 'rgba(116,185,255,0.06)');
+    drawRobot();
+}
+
+function drawCone(x, y, angle, length, color) {
+    const s = cs(), cx = x*s.w+s.w/2, cy = y*s.h+s.h/2;
+    ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, length*s.w, angle-0.5, angle+0.5); ctx.closePath(); ctx.fill();
+}
+
+function drawRobot() {
+    const s = cs(), cx = robot.x*s.w + s.w/2, cy = robot.y*s.h + s.h/2, sz = Math.min(s.w, s.h) * 0.5;
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(robot.angle);
+    ctx.shadowColor = 'rgba(225,112,85,0.5)'; ctx.shadowBlur = 10;
+    ctx.fillStyle = '#e17055'; ctx.beginPath(); ctx.arc(0, 0, sz, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#d63031'; ctx.beginPath(); ctx.arc(0, 0, sz*0.7, 0, Math.PI*2); ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = '#b2bec3'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, sz, -0.6, 0.6); ctx.stroke(); ctx.lineWidth = 1;
+    ctx.fillStyle = '#dfe6e9'; ctx.beginPath(); ctx.arc(0, 0, sz*0.18, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#00b894'; ctx.beginPath(); ctx.arc(0, -sz*0.35, 3, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#636e72'; ctx.beginPath(); ctx.arc(0, 0, sz*0.3, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#2d3436'; ctx.beginPath(); ctx.arc(0, 0, sz*0.15, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#2d3436'; ctx.fillRect(-sz*0.85, -sz*0.55, sz*0.3, sz*0.15); ctx.fillRect(-sz*0.85, sz*0.4, sz*0.3, sz*0.15);
+    ctx.fillStyle = '#fab1a0'; ctx.beginPath(); ctx.moveTo(sz*0.75, 0); ctx.lineTo(sz*0.35, -sz*0.2); ctx.lineTo(sz*0.35, sz*0.2); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#fdcb6e'; ctx.lineWidth = 1.5; ctx.beginPath();
+    ctx.moveTo(sz*0.6, -sz*0.3); ctx.lineTo(sz*0.9, -sz*0.5);
+    ctx.moveTo(sz*0.6, sz*0.3); ctx.lineTo(sz*0.9, sz*0.5); ctx.stroke(); ctx.lineWidth = 1;
+    if (manip.active) {
+        const worldTx = manip.targetX * s.w + s.w/2 - cx;
+        const worldTy = manip.targetY * s.h + s.h/2 - cy;
+        const cosA = Math.cos(-robot.angle), sinA = Math.sin(-robot.angle);
+        const lx = worldTx * cosA - worldTy * sinA;
+        const ly = worldTx * sinA + worldTy * cosA;
+        const armProgress = manip.progress;
+        const ex = lx * armProgress, ey = ly * armProgress;
+        const midX = ex * 0.5, midY = ey * 0.5 - sz * 0.4 * armProgress;
+        ctx.strokeStyle = '#b2bec3'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(sz*0.6, 0); ctx.quadraticCurveTo(midX, midY, ex, ey); ctx.stroke();
+        ctx.strokeStyle = '#636e72'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(midX, midY); ctx.lineTo(ex, ey); ctx.stroke();
+        const gSize = sz * 0.25;
+        ctx.strokeStyle = '#fdcb6e'; ctx.lineWidth = 2;
+        const grabOpen = manip.retracting ? 0 : (1 - armProgress) * gSize;
+        ctx.beginPath();
+        ctx.moveTo(ex - gSize*0.3 - grabOpen, ey - gSize);
+        ctx.lineTo(ex, ey - gSize*0.3);
+        ctx.lineTo(ex + gSize*0.3 + grabOpen, ey - gSize);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(ex - gSize*0.3 - grabOpen, ey + gSize);
+        ctx.lineTo(ex, ey + gSize*0.3);
+        ctx.lineTo(ex + gSize*0.3 + grabOpen, ey + gSize);
+        ctx.stroke();
+        ctx.fillStyle = '#fab1a0'; ctx.beginPath(); ctx.arc(ex, ey, 3, 0, Math.PI*2); ctx.fill();
+    }
+    ctx.restore();
+}
+
+function sense(angle) {
+    const dx = Math.cos(angle), dy = Math.sin(angle);
+    for (let d = 0.1; d <= robotCfg.sensorRange; d += 0.1) {
+        const cr = Math.floor(robot.y + dy*d), cc = Math.floor(robot.x + dx*d);
+        if (cr < 0 || cr >= ROWS || cc < 0 || cc >= COLS) return d;
+        if (map[cr][cc] === 1 || map[cr][cc] === 2) return d;
+    }
+    return robotCfg.sensorRange;
+}
+
+
+function bumpSensor() { return sense(robot.angle) < 0.8; }
+
+function updateSensors() {
+    const f = sense(robot.angle), l = sense(robot.angle - Math.PI/4), r = sense(robot.angle + Math.PI/4), b = sense(robot.angle + Math.PI);
+    const hit = bumpSensor();
+    setS('sensorFront', f); setS('sensorLeft', l); setS('sensorRight', r); setS('sensorRear', b);
+    document.getElementById('sensorBump').textContent = hit ? 'Да!' : 'Нет';
+    document.getElementById('sensorBump').className = 'value ' + (hit ? 'red' : 'blue');
+    const irCr = Math.floor(robot.y + Math.sin(robot.angle)*0.8), irCc = Math.floor(robot.x + Math.cos(robot.angle)*0.8);
+    const ir = irCr < 0 || irCr >= ROWS || irCc < 0 || irCc >= COLS || map[irCr][irCc] === 1;
+    document.getElementById('sensorIR').textContent = ir ? 'Стена' : 'Пусто';
+    document.getElementById('sensorIR').className = 'value ' + (ir ? 'yellow' : 'blue');
+}
+
+function setS(id, v) {
+    const el = document.getElementById(id);
+    el.textContent = v >= robotCfg.sensorRange - 0.5 ? '\u221E' : v.toFixed(1) + 'см';
+    el.className = 'value ' + (v < 1.5 ? 'red' : v < 3 ? 'yellow' : 'green');
+}
+
+function canGo(nx, ny) {
+    const m = 0.2;
+    for (const [px, py] of [[nx-m,ny-m],[nx+m,ny-m],[nx-m,ny+m],[nx+m,ny+m]]) {
+        const cr = Math.floor(py), cc = Math.floor(px);
+        if (cr < 0 || cr >= ROWS || cc < 0 || cc >= COLS) return false;
+        if (map[cr][cc] === 1 || map[cr][cc] === 2) return false;
+    }
+    return true;
+}
+
+function cellForPath(r, c) { return r >= 0 && r < ROWS && c >= 0 && c < COLS && map[r][c] !== 1 && map[r][c] !== 2; }
+
+function isAtBase() {
+    const dx = robot.x - (basePos.c + 1), dy = robot.y - (basePos.r - 0.5);
+    return Math.sqrt(dx * dx + dy * dy) < 2.5;
+}
+
+function moveForward() {
+    const step = 0.12 + robotCfg.speed * 0.02;
+    const nx = robot.x + Math.cos(robot.angle)*step, ny = robot.y + Math.sin(robot.angle)*step;
+    if (canGo(nx, ny)) { robot.x = nx; robot.y = ny; simDist += step * 0.3; collectTrash(); return true; }
+    return false;
+}
+
+function turn(delta) { robot.angle += delta; }
+
+function collectTrash() {
+    if (unloadingAnim > 0 || manip.active) return;
+    const cr = Math.floor(robot.y), cc = Math.floor(robot.x);
+    if (!parking && isAtBase() && baseLoad > 0) { unloadingAnim = 30; return; }
+    if (cr >= 0 && cr < ROWS && cc >= 0 && cc < COLS) trail[cr][cc] = true;
+}
+
+function updateBaseUI() {
+    const pct = robotCfg.baseCapacity > 0 ? Math.round(baseLoad / robotCfg.baseCapacity * 100) : 0;
+    document.getElementById('binFill').style.width = pct + '%';
+    document.getElementById('binFill').style.background = pct >= 100 ? 'linear-gradient(90deg,#e17055,#d63031)' : 'linear-gradient(90deg,#00b894,#55efc4)';
+    document.getElementById('binText').textContent = baseLoad + '/' + robotCfg.baseCapacity;
+}
+
+function simStep() {
+    if (manip.active) {
+        const pct = Math.round(manip.progress * 100);
+        document.getElementById('algoDescription').textContent = manip.retracting ? 'Манипулятор забирает мусор... ' + pct + '%' : 'Манипулятор тянется к мусору... ' + pct + '%';
+    } else if (unloadingAnim > 0) { document.getElementById('algoDescription').textContent = 'Выгрузка мусора... ' + Math.round((1 - unloadingAnim/30) * 100) + '%'; }
+    else if (returningToBase) { document.getElementById('algoDescription').textContent = 'Робот возвращается на базу самоотчистки (' + baseLoad + '/' + robotCfg.baseCapacity + ').'; }
+    else if (parking) { document.getElementById('algoDescription').textContent = 'Мусор убран! Робот возвращается на стоянку.'; }
+    else if (parked) { document.getElementById('algoDescription').textContent = 'Робот на стоянке. Добавьте мусор на карту для запуска уборки.'; }
+    switch (currentAlgo) {
+        case 'dijkstra': case 'bellman': case 'floyd': case 'johnson': stepPathfind(); break;
+    }
+    simTime += 0.1; updateSensors(); updateStats(); drawAll();
+}
+
+function updateStats() {
+    const m = Math.floor(simTime/60), s = Math.floor(simTime%60);
+    document.getElementById('statTime').textContent = m + ':' + String(s).padStart(2, '0');
+    document.getElementById('statDist').textContent = simDist.toFixed(1) + ' м';
+    document.getElementById('statBumps').textContent = simBumps;
+    document.getElementById('statTurns').textContent = simTurns;
+    const pct = trashTotal > 0 ? Math.round(trashCollected / trashTotal * 100) : 0;
+    document.getElementById('cleanPercent').textContent = trashCollected + '/' + trashTotal + ' (' + pct + '%)';
+    document.getElementById('cleanedFill').style.width = pct + '%';
+    document.getElementById('algoProgress').style.width = pct + '%';
+}
+
+function startSim() { if (simRunning) return; simRunning = true; simInterval = setInterval(simStep, Math.max(20, 60 - simSpeed * 5)); }
+function pauseSim() { simRunning = false; if (simInterval) { clearInterval(simInterval); simInterval = null; } }
+function resetSim() { pauseSim(); initMap(); drawAll(); updateSensors(); }
+function updateSpeed() { simSpeed = parseInt(document.getElementById('speedSlider').value); document.getElementById('speedLabel').textContent = simSpeed; if (simRunning) { pauseSim(); startSim(); } }
+function changeMode() {
+    currentAlgo = document.getElementById('cleanMode').value;
+    document.getElementById('algoDescription').textContent = algoDescriptions[currentAlgo];
+    algoState.path = []; algoState.pathIdx = 0; visCells = [];
+    showArduinoCode(); updateAlgoTheory();
+}
+
+const arduinoCodes = {
+dijkstra: `// Робот-уборщик: алгоритм Дейкстры
+#include <Servo.h>
+
+#define TRIG_PIN    9
+#define ECHO_PIN   10
+#define IR_PIN     A0
+#define BUMP_PIN    7
+#define MOTOR_L_EN 5
+#define MOTOR_L_IN 2
+#define MOTOR_R_EN 6
+#define MOTOR_R_IN 3
+#define SERVO_PIN 11
+
+Servo armServo;
+
+const int GRID_W = 15, GRID_H = 10;
+int grid[GRID_H][GRID_W]; // 0=свободно, 1=мусор, 2=стена
+int dist[GRID_H][GRID_H];
+int prevR[GRID_H][GRID_W], prevC[GRID_H][GRID_W];
+
+struct Pos { int r, c; };
+Pos robotPos = {7, 7};
+Pos basePos = {8, 1};
+int binLoad = 0, binCapacity = 8;
+
+float readDistance() {
+  digitalWrite(TRIG_PIN, LOW); delayMicroseconds(2);
+  digitalWrite(TRIG_PIN, HIGH); delayMicroseconds(10);
+  digitalWrite(TRIG_PIN, LOW);
+  return pulseIn(ECHO_PIN, HIGH) * 0.034 / 2.0;
+}
+
+bool bumpHit() { return digitalRead(BUMP_PIN) == LOW; }
+
+void moveForward() {
+  analogWrite(MOTOR_L_EN, 150); digitalWrite(MOTOR_L_IN, HIGH);
+  analogWrite(MOTOR_R_EN, 150); digitalWrite(MOTOR_R_IN, HIGH);
+  delay(300); stopMotors();
+}
+
+void turnLeft() {
+  analogWrite(MOTOR_L_EN, 120); digitalWrite(MOTOR_L_IN, LOW);
+  analogWrite(MOTOR_R_EN, 120); digitalWrite(MOTOR_R_IN, HIGH);
+  delay(250); stopMotors();
+}
+
+void turnRight() {
+  analogWrite(MOTOR_L_EN, 120); digitalWrite(MOTOR_L_IN, HIGH);
+  analogWrite(MOTOR_R_EN, 120); digitalWrite(MOTOR_R_IN, LOW);
+  delay(250); stopMotors();
+}
+
+void stopMotors() {
+  analogWrite(MOTOR_L_EN, 0); analogWrite(MOTOR_R_EN, 0);
+}
+
+// Дейкстра: кратчайший путь от (sr,sc) к (tr,tc)
+bool dijkstra(int sr, int sc, int tr, int tc, Pos path[], int &pathLen) {
+  for (int r = 0; r < GRID_H; r++)
+    for (int c = 0; c < GRID_W; c++) {
+      dist[r][c] = 9999; prevR[r][c] = -1; prevC[r][c] = -1;
+    }
+  dist[sr][sc] = 0;
+
+  for (int iter = 0; iter < GRID_W * GRID_H; iter++) {
+    int minD = 9999, mr = -1, mc = -1;
+    for (int r = 0; r < GRID_H; r++)
+      for (int c = 0; c < GRID_W; c++)
+        if (dist[r][c] < minD && prevR[r][c] != -2) {
+          minD = dist[r][c]; mr = r; mc = c;
+        }
+    if (mr == -1) break;
+    prevR[mr][mc] = -2; // пометка посещённой
+    if (mr == tr && mc == tc) break;
+
+    int dirs[][2] = {{-1,0},{1,0},{0,-1},{0,1}};
+    for (auto &d : dirs) {
+      int nr = mr + d[0], nc = mc + d[1];
+      if (nr < 0 || nr >= GRID_H || nc < 0 || nc >= GRID_W) continue;
+      if (grid[nr][nc] == 2) continue; // стена
+      if (dist[mr][mc] + 1 < dist[nr][nc]) {
+        dist[nr][nc] = dist[mr][mc] + 1;
+        prevR[nr][nc] = mr; prevC[nr][nc] = mc;
+      }
+    }
+  }
+
+  if (prevR[tr][tc] == -1) return false; // путь не найден
+  pathLen = 0;
+  int r = tr, c = tc;
+  while (r != sr || c != sc) {
+    path[pathLen++] = {r, c};
+    int pr = prevR[r][c], pc = prevC[r][c];
+    r = pr; c = pc;
+  }
+  // переворачиваем путь
+  for (int i = 0; i < pathLen / 2; i++) {
+    Pos tmp = path[i]; path[i] = path[pathLen-1-i]; path[pathLen-1-i] = tmp;
+  }
+  return true;
+}
+
+Pos findNearestTrash() {
+  int minD = 9999; Pos best = {-1, -1};
+  for (int r = 0; r < GRID_H; r++)
+    for (int c = 0; c < GRID_W; c++)
+      if (grid[r][c] == 1) {
+        int d = abs(r - robotPos.r) + abs(c - robotPos.c);
+        if (d < minD) { minD = d; best = {r, c}; }
+      }
+  return best;
+}
+
+void collectWithArm() {
+  armServo.attach(SERVO_PIN);
+  armServo.write(0); delay(500);
+  armServo.write(90); delay(500);
+  armServo.write(0); delay(300);
+  armServo.detach();
+}
+
+void returnToBase() {
+  Pos path[100]; int pathLen;
+  if (dijkstra(robotPos.r, robotPos.c, basePos.r, basePos.c, path, pathLen)) {
+    followPath(path, pathLen);
+    // разгрузка
+    armServo.attach(SERVO_PIN);
+    armServo.write(180); delay(600);
+    armServo.write(0); delay(400);
+    armServo.detach();
+    binLoad = 0;
+  }
+}
+
+void followPath(Pos path[], int len) {
+  for (int i = 0; i < len; i++) {
+    int dr = path[i].r - robotPos.r;
+    int dc = path[i].c - robotPos.c;
+    if (dc == 1) turnRight();
+    else if (dc == -1) turnLeft();
+    else if (dr == 1) { turnRight(); turnRight(); }
+    moveForward();
+    robotPos = path[i];
+  }
+}
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(TRIG_PIN, OUTPUT);
+  pinMode(ECHO_PIN, INPUT);
+  pinMode(BUMP_PIN, INPUT_PULLUP);
+  pinMode(MOTOR_L_EN, OUTPUT); pinMode(MOTOR_L_IN, OUTPUT);
+  pinMode(MOTOR_R_EN, OUTPUT); pinMode(MOTOR_R_IN, OUTPUT);
+  memset(grid, 0, sizeof(grid));
+  grid[3][5] = 1; grid[6][8] = 1; grid[2][12] = 1;
+  grid[5][2] = 1; grid[7][10] = 1;
+  Serial.println("=== Dijkstra Robot ===");
+}
+
+void loop() {
+  if (readDistance() < 15) { stopMotors(); return; }
+  if (bumpHit()) { stopMotors(); delay(200); turnRight(); return; }
+
+  Pos trash = findNearestTrash();
+  if (trash.r == -1) {
+    Serial.println("Весь мусор убран! Возврат на базу.");
+    returnToBase();
+    Serial.println("Робот на стоянке. Ожидание...");
+    while (true) { delay(1000); }
+  }
+
+  Pos path[100]; int pathLen;
+  if (dijkstra(robotPos.r, robotPos.c, trash.r, trash.c, path, pathLen)) {
+    Serial.print("Мусор в ("); Serial.print(trash.r);
+    Serial.print(","); Serial.print(trash.c);
+    Serial.println("). Двигаемся...");
+    followPath(path, pathLen);
+    collectWithArm();
+    grid[trash.r][trash.c] = 0;
+    binLoad++;
+    Serial.print("Собрано: "); Serial.print(binLoad);
+    Serial.print("/"); Serial.println(binCapacity);
+  }
+}`,
+
+bellman: `// Робот-уборщик: алгоритм Беллмана-Форда
+
+#define TRIG_PIN    9
+#define ECHO_PIN   10
+#define BUMP_PIN    7
+#define MOTOR_L_EN 5
+#define MOTOR_L_IN 2
+#define MOTOR_R_EN 6
+#define MOTOR_R_IN 3
+#define SERVO_PIN 11
+
+Servo armServo;
+int binLoad = 0;
+
+float readDistance() {
+  digitalWrite(TRIG_PIN, LOW); delayMicroseconds(2);
+  digitalWrite(TRIG_PIN, HIGH); delayMicroseconds(10);
+  digitalWrite(TRIG_PIN, LOW);
+  return pulseIn(ECHO_PIN, HIGH) * 0.034 / 2.0;
+}
+
+bool bumpHit() { return digitalRead(BUMP_PIN) == LOW; }
+
+void moveForward() {
+  analogWrite(MOTOR_L_EN, 150); digitalWrite(MOTOR_L_IN, HIGH);
+  analogWrite(MOTOR_R_EN, 150); digitalWrite(MOTOR_R_IN, HIGH);
+  delay(300); stopMotors();
+}
+
+void turnRandom() {
+  int dir = random(0, 2);
+  int spd = 120, t = 150 + random(0, 200);
+  if (dir) { // влево
+    analogWrite(MOTOR_L_EN, spd); digitalWrite(MOTOR_L_IN, LOW);
+    analogWrite(MOTOR_R_EN, spd); digitalWrite(MOTOR_R_IN, HIGH);
+  } else { // вправо
+    analogWrite(MOTOR_L_EN, spd); digitalWrite(MOTOR_L_IN, HIGH);
+    analogWrite(MOTOR_R_EN, spd); digitalWrite(MOTOR_R_IN, LOW);
+  }
+  delay(t); stopMotors();
+}
+
+void stopMotors() {
+  analogWrite(MOTOR_L_EN, 0); analogWrite(MOTOR_R_EN, 0);
+}
+
+void collectWithArm() {
+  armServo.attach(SERVO_PIN);
+  armServo.write(0); delay(500);
+  armServo.write(90); delay(500);
+  armServo.write(0); delay(300);
+  armServo.detach();
+  binLoad++;
+  Serial.print("Мусор собран! Бак: "); Serial.println(binLoad);
+}
+
+void setup() {
+  Serial.begin(9600);
+  randomSeed(analogRead(A1));
+  pinMode(TRIG_PIN, OUTPUT);
+  pinMode(ECHO_PIN, INPUT);
+  pinMode(BUMP_PIN, INPUT_PULLUP);
+  pinMode(MOTOR_L_EN, OUTPUT); pinMode(MOTOR_L_IN, OUTPUT);
+  pinMode(MOTOR_R_EN, OUTPUT); pinMode(MOTOR_R_IN, OUTPUT);
+  Serial.println("=== Random Robot ===");
+}
+
+void loop() {
+  float dist = readDistance();
+  bool bump = bumpHit();
+
+  if (dist < 15 || bump) {
+    stopMotors();
+    Serial.println("Препятствие! Ухожу...");
+    turnRandom();
+    return;
+  }
+
+  // простой поиск мусора — движемся вперёд
+  moveForward();
+
+  // попытка собрать мусор (упрощённо)
+  if (dist < 8) {
+    Serial.println("Мусор обнаружен! Захват...");
+    collectWithArm();
+  }
+}`,
+
+floyd: `// Робот-уборщик: алгоритм Флойда-Уоршелла
+// (упрощённая версия для Arduino — матрица 150x150 не влезает,
+//  поэтому используется реконструкция пути как в Дейкстре)
+// См. dijkstra — логика идентична для малых карт.`,
+
+johnson: `// Робот-уборщик: алгоритм Джонсона
+// (для малых карт эквивалентен Дейкстре)
+// См. dijkstra — полная реализация.`,
+
+};
+
+function showArduinoCode() {
+    const algo = currentAlgo in arduinoCodes ? currentAlgo : 'dijkstra';
+    const code = arduinoCodes[algo] || '// Код для этого алгоритма см. в dijkstra';
+    document.getElementById('flowAlgoName').textContent =
+        algo === 'dijkstra' ? 'Dijkstra' :
+        algo === 'bellman' ? 'Bellman-Ford' :
+        algo === 'floyd' ? 'Floyd-Warshall' :
+        algo === 'johnson' ? 'Johnson' : algo;
+    document.getElementById('arduinoCode').textContent = code;
+}
+function toggleHint(id) { document.getElementById(id).classList.toggle('visible'); }
+
+let selectedTrashType = 'paper';
+function setTrashType(type) {
+    selectedTrashType = type;
+    document.querySelectorAll('#trashTypeButtons button').forEach(b => b.style.outline = 'none');
+    document.getElementById('tp_' + type).style.outline = '2px solid #fff';
+}
+setTrashType('paper');
+
+canvas.addEventListener('click', function(e) {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width, scaleY = canvas.height / rect.height;
+    const mx = (e.clientX - rect.left) * scaleX, my = (e.clientY - rect.top) * scaleY;
+    const s = cs();
+    const c = Math.floor(mx / s.w), r = Math.floor(my / s.h);
+    if (r < 1 || r >= ROWS-1 || c < 1 || c >= COLS-1) return;
+    if (map[r][c] === 1 || map[r][c] === 2 || map[r][c] === 3) return;
+    if (trash[r][c]) return;
+    trash[r][c] = selectedTrashType;
+    trashTotal++;
+    parked = false;
+    updateStats();
+});
+
+window.addEventListener('load', () => {
+    function doInit() {
+        try {
+            resizeCanvas();
+            initMap();
+            drawAll();
+            updateSensors();
+            showArduinoCode();
+            updateAlgoTheory();
+            if (W < 50 || H < 50) {
+                requestAnimationFrame(() => { resizeCanvas(); drawAll(); });
+            }
+        } catch(e) {
+            console.error('Init error:', e);
+            document.title = 'ERROR: ' + e.message;
+        }
+    }
+    requestAnimationFrame(() => requestAnimationFrame(doInit));
+});
+window.addEventListener('resize', () => { resizeCanvas(); drawAll(); });
+</script>
+
+</body>
+</html>

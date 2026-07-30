@@ -1,0 +1,2413 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Алгоритмы в робототехнике | Информатика 10-11 класс</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.7;
+            color: #2d3436;
+            background: linear-gradient(135deg, #00b894 0%, #00cec9 50%, #0984e3 100%);
+            min-height: 100vh;
+            font-size: 18px;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        @media (min-width: 1200px) {
+            .container {
+                max-width: 1100px;
+            }
+        }
+
+        @media (min-width: 1500px) {
+            .container {
+                max-width: 1300px;
+            }
+        }
+
+        header {
+            text-align: center;
+            padding: 50px 20px;
+            color: white;
+        }
+
+        header h1 {
+            font-size: 2.8em;
+            margin-bottom: 12px;
+            text-shadow: 2px 2px 6px rgba(0,0,0,0.25);
+        }
+
+        header p {
+            font-size: 1.35em;
+            opacity: 0.95;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.25);
+            padding: 6px 18px;
+            border-radius: 20px;
+            margin-top: 15px;
+            font-size: 1em;
+            backdrop-filter: blur(5px);
+        }
+
+        .badge:first-child {
+            background: rgba(255,255,255,0.35);
+            font-weight: bold;
+            font-size: 1.1em;
+            letter-spacing: 0.5px;
+        }
+
+        .section {
+            background: white;
+            border-radius: 20px;
+            padding: 35px;
+            margin-bottom: 30px;
+            box-shadow: 0 12px 45px rgba(0,0,0,0.12);
+        }
+
+        .section h2 {
+            color: #00b894;
+            font-size: 1.9em;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 3px solid #00b894;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section h3 {
+            color: #0984e3;
+            margin: 25px 0 12px;
+            font-size: 1.35em;
+        }
+
+        .definition {
+            background: linear-gradient(135deg, #f0fff4 0%, #e6fffa 100%);
+            border-left: 5px solid #00b894;
+            padding: 22px;
+            border-radius: 0 15px 15px 0;
+            margin: 20px 0;
+            font-size: 1.1em;
+        }
+
+        .definition strong {
+            color: #00b894;
+        }
+
+        .eco-definition {
+            border-left-color: #00cec9;
+        }
+
+        .eco-definition strong {
+            color: #00cec9;
+        }
+
+        .robot-definition {
+            border-left-color: #6c5ce7;
+        }
+
+        .robot-definition strong {
+            color: #6c5ce7;
+        }
+
+        .properties {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+            margin: 25px 0;
+        }
+
+        .property-card {
+            background: linear-gradient(135deg, #00b894 0%, #00cec9 100%);
+            color: white;
+            padding: 22px;
+            border-radius: 16px;
+            text-align: center;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .property-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 10px 30px rgba(0,184,148,0.35);
+        }
+
+        .property-card.robot {
+            background: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%);
+        }
+
+        .property-card.eco {
+            background: linear-gradient(135deg, #00b894 0%, #55efc4 100%);
+        }
+
+        .property-card h4 {
+            font-size: 1.35em;
+            margin-bottom: 10px;
+        }
+
+        .property-card p {
+            font-size: 0.93em;
+            opacity: 0.95;
+        }
+
+        .visual-task {
+            border-radius: 20px;
+            padding: 35px;
+            margin: 30px 0;
+            color: white;
+        }
+
+        .visual-task.robot-theme {
+            background: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 50%, #74b9ff 100%);
+        }
+
+        .visual-task.eco-theme {
+            background: linear-gradient(135deg, #00b894 0%, #55efc4 50%, #81ecec 100%);
+        }
+
+        .visual-task.mixed-theme {
+            background: linear-gradient(135deg, #0984e3 0%, #00cec9 50%, #00b894 100%);
+        }
+
+        .visual-task h3 {
+            color: white;
+            font-size: 1.6em;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .task-area {
+            background: rgba(255,255,255,0.18);
+            border-radius: 16px;
+            padding: 22px;
+            margin: 15px 0;
+            backdrop-filter: blur(3px);
+        }
+
+        .task-description {
+            margin-bottom: 15px;
+            font-size: 1.15em;
+            line-height: 1.8;
+        }
+
+        .sort-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin: 20px 0;
+            min-height: 80px;
+            padding: 18px;
+            background: rgba(255,255,255,0.12);
+            border-radius: 12px;
+        }
+
+        .sort-item {
+            width: 110px;
+            height: 100px;
+            background: white;
+            color: #00b894;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            user-select: none;
+            flex-direction: column;
+            padding: 8px;
+        }
+
+        .sort-item .item-label {
+            font-size: 0.38em;
+            font-weight: normal;
+            opacity: 0.7;
+            margin-top: 4px;
+        }
+
+        .sort-item:hover {
+            transform: scale(1.12);
+            box-shadow: 0 6px 22px rgba(0,0,0,0.25);
+        }
+
+        .sort-item.sorted {
+            background: #00b894;
+            color: white;
+        }
+
+        .controls {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 18px;
+        }
+
+        .btn {
+            padding: 13px 32px;
+            border: none;
+            border-radius: 28px;
+            font-size: 1.05em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: white;
+            color: #00b894;
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 22px rgba(0,0,0,0.2);
+        }
+
+        .btn-secondary {
+            background: rgba(255,255,255,0.3);
+            color: white;
+            border: 2px solid white;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.45);
+        }
+
+        .btn-success {
+            background: #00b894;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #00a884;
+        }
+
+        .btn-robot {
+            background: #6c5ce7;
+            color: white;
+        }
+
+        .btn-robot:hover {
+            background: #5b4cdb;
+        }
+
+        .pathfinder {
+            display: grid;
+            grid-template-columns: repeat(8, 48px);
+            grid-template-rows: repeat(8, 48px);
+            gap: 4px;
+            justify-content: center;
+            margin: 20px auto;
+        }
+
+        .path-cell {
+            width: 48px;
+            height: 48px;
+            background: rgba(255,255,255,0.25);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 1.4em;
+        }
+
+        .path-cell:hover {
+            background: rgba(255,255,255,0.5);
+        }
+
+        .path-cell.wall {
+            background: #2d3436;
+        }
+
+        .path-cell.trash {
+            background: #ffeaa7;
+        }
+
+        .path-cell.start {
+            background: #00b894;
+        }
+
+        .path-cell.end {
+            background: #0984e3;
+        }
+
+        .path-cell.visited {
+            background: #ffd700;
+            animation: pulse 0.3s;
+        }
+
+        .path-cell.path {
+            background: #00b894;
+            animation: pulse 0.5s;
+        }
+
+        .path-cell.collected {
+            background: #55efc4;
+            animation: pulse 0.3s;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.8); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        .pseudocode {
+            background: #1e272e;
+            color: #d2dae2;
+            padding: 22px;
+            border-radius: 16px;
+            font-family: 'Courier New', monospace;
+            font-size: 1em;
+            line-height: 1.9;
+            overflow-x: auto;
+            margin: 18px 0;
+            border-left: 4px solid #00b894;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .pseudocode.robot-code {
+            border-left-color: #6c5ce7;
+        }
+
+        .pseudocode .keyword {
+            color: #ffeaa7;
+            font-weight: bold;
+        }
+
+        .pseudocode .comment {
+            color: #55efc4;
+            font-style: italic;
+        }
+
+        .pseudocode .sensor {
+            color: #74b9ff;
+        }
+
+        .pseudocode .action {
+            color: #fd79a8;
+        }
+
+        .examples-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .examples-list li {
+            padding: 16px;
+            margin: 12px 0;
+            background: #f8f9fa;
+            border-radius: 12px;
+            border-left: 5px solid #00b894;
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            transition: transform 0.2s;
+        }
+
+        .examples-list li:hover {
+            transform: translateX(5px);
+        }
+
+        .examples-list li.robot-item {
+            border-left-color: #6c5ce7;
+        }
+
+        .examples-list li.eco-item {
+            border-left-color: #00cec9;
+        }
+
+        .examples-list li .icon {
+            font-size: 2.2em;
+            min-width: 45px;
+            text-align: center;
+        }
+
+        .quiz-area {
+            margin: 25px 0;
+        }
+
+        .quiz-question {
+            background: #f8f9fa;
+            padding: 22px;
+            border-radius: 16px;
+            margin: 18px 0;
+            border: 2px solid transparent;
+            transition: border-color 0.3s;
+        }
+
+        .quiz-question:hover {
+            border-color: #00b89430;
+        }
+
+        .quiz-question h4 {
+            margin-bottom: 16px;
+            color: #2d3436;
+            font-size: 1.1em;
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .quiz-option {
+            padding: 14px 22px;
+            background: white;
+            border: 2px solid #dfe6e9;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1.05em;
+        }
+
+        .quiz-option:hover {
+            border-color: #00b894;
+            background: #f0fff4;
+        }
+
+        .quiz-option.correct {
+            border-color: #00b894;
+            background: #d4f5e9;
+        }
+
+        .quiz-option.incorrect {
+            border-color: #d63031;
+            background: #ffeaea;
+        }
+
+        .result-message {
+            text-align: center;
+            padding: 16px;
+            border-radius: 12px;
+            margin-top: 16px;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .result-message.success {
+            background: #d4f5e9;
+            color: #00794d;
+        }
+
+        .result-message.error {
+            background: #ffeaea;
+            color: #c0392b;
+        }
+
+        .note {
+            background: #fffbf0;
+            border-left: 4px solid #fdcb6e;
+            padding: 18px;
+            border-radius: 0 12px 12px 0;
+            margin: 18px 0;
+        }
+
+        .note.important {
+            background: #fff0f0;
+            border-left-color: #e17055;
+        }
+
+        .note strong {
+            color: #e17055;
+            font-size: 1.05em;
+        }
+
+        .note.eco-note {
+            background: #f0fff4;
+            border-left-color: #00b894;
+        }
+
+        .note.eco-note strong {
+            color: #00b894;
+        }
+
+        .note.robot-note {
+            background: #f5f0ff;
+            border-left-color: #6c5ce7;
+        }
+
+        .note.robot-note strong {
+            color: #6c5ce7;
+        }
+
+        .complexity-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 22px 0;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .complexity-table th,
+        .complexity-table td {
+            padding: 16px;
+            text-align: left;
+            border-bottom: 1px solid #dfe6e9;
+            font-size: 1em;
+        }
+
+        .complexity-table th {
+            background: #00b894;
+            color: white;
+        }
+
+        .complexity-table tr:hover {
+            background: #f0fff4;
+        }
+
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 16px 0;
+        }
+
+        .step-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+            transition: all 0.3s;
+        }
+
+        .step-dot.active {
+            background: white;
+            transform: scale(1.35);
+        }
+
+        .step-dot.completed {
+            background: #55efc4;
+        }
+
+        footer {
+            text-align: center;
+            padding: 35px;
+            color: white;
+            opacity: 0.95;
+        }
+
+        @media (max-width: 650px) {
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            .section {
+                padding: 22px;
+            }
+
+            .properties {
+                grid-template-columns: 1fr;
+            }
+
+            .pathfinder {
+                grid-template-columns: repeat(8, 38px);
+                grid-template-rows: repeat(8, 38px);
+            }
+
+            .path-cell {
+                width: 38px;
+                height: 38px;
+                font-size: 1.1em;
+            }
+
+            .sort-item {
+                width: 80px;
+                height: 75px;
+                font-size: 1.6em;
+                padding: 5px;
+            }
+        }
+
+        @media (min-width: 1200px) {
+            header h1 {
+                font-size: 3em;
+            }
+
+            header p {
+                font-size: 1.35em;
+            }
+
+            .section {
+                padding: 45px;
+            }
+
+            .section h2 {
+                font-size: 2em;
+            }
+
+            .properties {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 24px;
+            }
+
+            .property-card {
+                padding: 28px;
+            }
+
+            .pathfinder {
+                grid-template-columns: repeat(8, 52px);
+                grid-template-rows: repeat(8, 52px);
+            }
+
+            .path-cell {
+                width: 52px;
+                height: 52px;
+                font-size: 1.4em;
+            }
+
+            .sort-item {
+                width: 115px;
+                height: 108px;
+                font-size: 2.6em;
+            }
+
+            .sort-container {
+                gap: 20px;
+            }
+
+            .code-panel-body {
+                font-size: 0.88em;
+                padding: 20px;
+            }
+
+            .visual-algo {
+                min-height: 360px;
+            }
+
+            .array-element {
+                width: 75px;
+                height: 75px;
+                font-size: 1.6em;
+            }
+
+            .complexity-table {
+                font-size: 1.05em;
+            }
+
+            .quiz-container {
+                max-width: 800px;
+            }
+        }
+
+        @media (min-width: 1500px) {
+            header h1 {
+                font-size: 3.4em;
+            }
+
+            .section h2 {
+                font-size: 2.2em;
+            }
+
+            .pathfinder {
+                grid-template-columns: repeat(8, 58px);
+                grid-template-rows: repeat(8, 58px);
+            }
+
+            .path-cell {
+                width: 58px;
+                height: 58px;
+                font-size: 1.6em;
+            }
+
+            .sort-item {
+                width: 125px;
+                height: 118px;
+                font-size: 2.9em;
+            }
+        }
+
+        .tab-container {
+            margin: 22px 0;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 22px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 11px 22px;
+            background: #dfe6e9;
+            border: none;
+            border-radius: 12px 12px 0 0;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            font-size: 1em;
+        }
+
+        .tab.active {
+            background: #00b894;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.35s;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .visual-algo {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            padding: 22px;
+            background: rgba(255,255,255,0.12);
+            border-radius: 16px;
+            margin: 18px 0;
+        }
+
+        .array-display {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .array-element {
+            width: 52px;
+            height: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            color: #00b894;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 1.15em;
+            transition: all 0.3s;
+            flex-direction: column;
+        }
+
+        .array-element .el-label {
+            font-size: 0.5em;
+            font-weight: normal;
+            opacity: 0.7;
+        }
+
+        .array-element.comparing {
+            background: #fdcb6e;
+            color: #2d3436;
+            transform: scale(1.12);
+        }
+
+        .array-element.swapping {
+            background: #e17055;
+            color: white;
+            animation: shake 0.3s;
+        }
+
+        .array-element.sorted {
+            background: #00b894;
+            color: white;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+
+        .algorithm-log {
+            background: #1e272e;
+            color: #d2dae2;
+            padding: 16px;
+            border-radius: 12px;
+            max-height: 160px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 0.95em;
+            width: 100%;
+            margin-top: 12px;
+        }
+
+        .log-entry {
+            padding: 4px 0;
+            border-bottom: 1px solid #2d3748;
+        }
+
+        .log-entry.swap {
+            color: #fdcb6e;
+        }
+
+        .log-entry.compare {
+            color: #74b9ff;
+        }
+
+        .log-entry.done {
+            color: #55efc4;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 6px;
+            overflow: hidden;
+            margin: 12px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #55efc4, #00b894);
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .hint-box {
+            background: rgba(255,255,255,0.12);
+            padding: 16px;
+            border-radius: 12px;
+            margin-top: 16px;
+            display: none;
+            font-size: 1.05em;
+        }
+
+        .hint-box.visible {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        .hint-toggle {
+            background: rgba(255,255,255,0.22);
+            border: none;
+            color: white;
+            padding: 9px 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.98em;
+            margin-top: 12px;
+            transition: background 0.3s;
+        }
+
+        .hint-toggle:hover {
+            background: rgba(255,255,255,0.35);
+        }
+
+        .score {
+            font-size: 1.3em;
+            text-align: center;
+            margin: 12px 0;
+        }
+
+        .pathfinder-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        @media (min-width: 1200px) {
+            .pathfinder-layout {
+                grid-template-columns: 1.1fr 0.9fr;
+                gap: 30px;
+            }
+        }
+
+        @media (min-width: 1500px) {
+            .pathfinder-layout {
+                grid-template-columns: 1fr 1fr;
+                gap: 40px;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .pathfinder-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .pathfinder-left {
+            min-width: 0;
+        }
+
+        .pathfinder-right {
+            min-width: 0;
+        }
+
+        .code-panel {
+            background: #1e272e;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            position: sticky;
+            top: 20px;
+        }
+
+        .code-panel-header {
+            background: #2d3436;
+            color: #d2dae2;
+            padding: 10px 16px;
+            font-size: 0.9em;
+            font-weight: bold;
+            border-bottom: 1px solid #3d4852;
+        }
+
+        .code-panel-body {
+            background: #1e272e;
+            color: #d2dae2;
+            padding: 16px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.88em;
+            line-height: 1.7;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            margin: 0;
+        }
+
+        .code-line {
+            display: block;
+            padding: 2px 8px;
+            border-left: 3px solid transparent;
+            transition: all 0.3s ease;
+            border-radius: 0 4px 4px 0;
+        }
+
+        .code-line.active {
+            background: rgba(0, 206, 201, 0.2);
+            border-left-color: #00cec9;
+            box-shadow: 0 0 12px rgba(0, 206, 201, 0.3);
+        }
+
+        .code-line.executed {
+            background: rgba(0, 184, 148, 0.1);
+            border-left-color: #00b894;
+        }
+
+        .line-num {
+            display: inline-block;
+            width: 28px;
+            color: #636e72;
+            text-align: right;
+            margin-right: 12px;
+            user-select: none;
+            font-size: 0.9em;
+        }
+
+        .sensor-card {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 18px;
+            margin: 22px 0;
+        }
+
+        .sensor-item {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 14px;
+            border-top: 4px solid #6c5ce7;
+            transition: transform 0.2s;
+        }
+
+        .sensor-item:hover {
+            transform: translateY(-4px);
+        }
+
+        .sensor-item h4 {
+            color: #6c5ce7;
+            margin-bottom: 8px;
+            font-size: 1.2em;
+        }
+
+        .sensor-item .sensor-icon {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+        }
+
+        .eco-stat {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin: 22px 0;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #00b894 0%, #55efc4 100%);
+            color: white;
+            padding: 22px;
+            border-radius: 16px;
+            text-align: center;
+        }
+
+        .stat-card .stat-value {
+            font-size: 2.4em;
+            font-weight: bold;
+            margin: 8px 0;
+        }
+
+        .stat-card .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .code-block {
+            background: #1e272e;
+            color: #d2dae2;
+            padding: 20px;
+            border-radius: 14px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95em;
+            line-height: 1.8;
+            overflow-x: auto;
+            margin: 18px 0;
+            border: 1px solid #2d3436;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .code-block .line-num {
+            color: #636e72;
+            margin-right: 15px;
+            user-select: none;
+        }
+
+        .code-block .code-comment {
+            color: #55efc4;
+        }
+
+        .code-block .code-keyword {
+            color: #fdcb6e;
+        }
+
+        .code-block .code-func {
+            color: #74b9ff;
+        }
+
+        .divider {
+            height: 3px;
+            background: linear-gradient(90deg, #00b894, #00cec9, #0984e3);
+            border-radius: 2px;
+            margin: 30px 0;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="badge">Урок 1 из 3</div>
+        <h1>🤖 Алгоритмы в робототехнике</h1>
+        <p>Интерактивный урок информатики для 10-11 классов. Узнаем, как алгоритмы помогают роботам и спасают планету</p>
+        <div class="badge">📚 Информатика | Робототехника</div>
+    </header>
+
+    <div class="container">
+
+        <!-- ============================================ -->
+        <!-- СЕКЦИЯ 1: Определение -->
+        <!-- ============================================ -->
+        <div class="section">
+            <h2><span>1.</span> Что такое алгоритм?</h2>
+            
+            <div class="definition">
+                <strong>Алгоритм</strong> — это конечная последовательность чётких и понятных инструкций (шагов), которая преобразует входные данные в результат за конечное число действий.
+            </div>
+
+            <h3>Робототехника: алгоритм — «мозги» робота</h3>
+            <div class="definition robot-definition">
+                <strong>В робототехнике</strong> алгоритм — это программа, которая управляет действиями робота: чтение данных с датчиков, принятие решений, управление моторами и сервоприводами. Без алгоритма робот — просто набор деталей.
+            </div>
+
+            <h3>Экология: алгоритм — инструмент спасения планеты</h3>
+            <div class="definition eco-definition">
+                <strong>В экологии</strong> алгоритмы помогают прогнозировать изменения климата, оптимизировать переработку отходов, управлять умными системами полива и мониторить состояние лесов и водоёмов.
+            </div>
+
+            <h3>Примеры из жизни:</h3>
+            <ul class="examples-list">
+                <li class="robot-item">
+                    <span class="icon">🤖</span>
+                    <div>
+                        <strong>Программа робота-пылесоса</strong> — алгоритм обхода комнаты, обхода препятствий, возвращения на зарядку
+                    </div>
+                </li>
+                <li class="eco-item">
+                    <span class="icon">🌱</span>
+                    <div>
+                        <strong>Умный полив</strong> — алгоритм считывает влажность почвы и решает, когда и сколько поливать
+                    </div>
+                </li>
+                <li class="robot-item">
+                    <span class="icon">🚗</span>
+                    <div>
+                        <strong>Система автопилота</strong> — распознавание дороги, знаков, пешеходов в реальном времени
+                    </div>
+                </li>
+                <li class="eco-item">
+                    <span class="icon">♻️</span>
+                    <div>
+                        <strong>Сортировка мусора</strong> — робот на конвейере определяет тип отходов и направляет в нужный бак
+                    </div>
+                </li>
+            </ul>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- СЕКЦИЯ 2: Свойства -->
+        <!-- ============================================ -->
+        <div class="section">
+            <h2><span>2.</span> Свойства алгоритмов</h2>
+            
+            <div class="properties">
+                <div class="property-card robot">
+                    <h4>📋 Дискретность</h4>
+                    <p>Алгоритм разбит на отдельные, чётко определённые шаги — как команды для робота</p>
+                </div>
+                <div class="property-card eco">
+                    <h4>🎯 Точность</h4>
+                    <p>Каждый шаг однозначен: датчик измеряет конкретное значение, робот выполняет точное действие</p>
+                </div>
+                <div class="property-card robot">
+                    <h4>🔚 Конечность</h4>
+                    <p>Алгоритм обязан завершиться за конечное число шагов — иначе робот зависнет</p>
+                </div>
+                <div class="property-card eco">
+                    <h4>📥 Входные данные</h4>
+                    <p>Показания датчиков температуры, влажности, расстояния, изображения с камеры</p>
+                </div>
+                <div class="property-card robot">
+                    <h4>📤 Результат</h4>
+                    <p>Действие: поворот колеса, включение помпы, отправка данных на сервер</p>
+                </div>
+                <div class="property-card eco">
+                    <h4>🔄 Массовость</h4>
+                    <p>Один алгоритм сортировки работает для любого объёма мусора на конвейере</p>
+                </div>
+            </div>
+
+            <div class="note robot-note">
+                <strong>💡 Факт:</strong> Современный робот может выполнять до 1000 алгоритмических решений в секунду, обрабатывая данные с десятков датчиков одновременно.
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- СЕКЦИЯ 3: Способы записи -->
+        <!-- ============================================ -->
+        <div class="section">
+            <h2><span>3.</span> Способы записи алгоритмов</h2>
+
+            <div class="tab-container">
+                <div class="tabs">
+                    <button class="tab active" onclick="showTab('natural')">📝 Естественный язык</button>
+                    <button class="tab" onclick="showTab('pseudo')">💻 Псевдокод</button>
+                    <button class="tab" onclick="showTab('code')">🔧 Код Arduino</button>
+                </div>
+
+                <div id="natural" class="tab-content active">
+                    <h3>На естественном языке</h3>
+                    <div class="definition robot-definition">
+                        <strong>Задача:</strong> Экологический робот должен найти и собрать весь мусор на территории, а затем вернуться на базу.<br><br>
+                        <strong>Алгоритм (пошагово):</strong><br><br>
+                        <strong>Шаг 1 — Старт:</strong> Робот 🤖 находится на базе (начальная позиция). Запоминаем его координаты как текущие.<br><br>
+                        <strong>Шаг 2 — Поиск ближайшего мусора:</strong> С помощью алгоритма BFS (поиск в ширину) робот определяет расстояние до каждого объекта мусора 🗑️ на карте. Выбирает тот, до которого меньше всего шагов.<br><br>
+                        <strong>Шаг 3 — Движение к мусору:</strong> Робот проходит по найденному кратчайшему пути, помечая пройденные клетки звёздами ⭐. По пути проверяет каждую клетку.<br><br>
+                        <strong>Шаг 4 — Сбор мусора:</strong> Когда робот оказывается в клетке с мусором, он подбирает его (мусор превращается в ✨). Счётчик собранного мусора увеличивается на 1.<br><br>
+                        <strong>Шаг 5 — Проверка:</strong> Если на карте остались несобранные участки мусора — возвращаемся к шагу 2. Если весь мусор собран — переходим к шагу 6.<br><br>
+                        <strong>Шаг 6 — Возвращение на базу:</strong> Робот снова использует BFS, чтобы найти кратчайший путь от текущей позиции до базы 🏁 и возвращается обратно.<br><br>
+                        <strong>Шаг 7 — Завершение:</strong> Робот прибыл на базу со всем собранным мусором. Задание выполнено!
+                    </div>
+                </div>
+
+                <div id="pseudo" class="tab-content">
+                    <h3>Псевдокод</h3>
+                    <p>Формальная запись алгоритма сбора мусора:</p>
+                    <div class="pseudocode robot-code">
+<span class="keyword">АЛГОРИТМ</span> СборМусора()
+    текущая_позиция ← (0, 0)   <span class="comment">// старт на базе</span>
+    мусор_собран ← 0
+
+    <span class="comment">// Пока есть несобранный мусор</span>
+    <span class="keyword">ПОКА</span> есть_мусор()
+        цель ← <span class="sensor">НАЙТИ_БЛИЖАЙШИЙ</span>(мусор, текущая_позиция)
+        путь ← <span class="sensor">BFS</span>(текущая_позиция, цель)
+        <span class="action">ИДТИ_ПО_ПУТИ</span>(путь)
+        <span class="action">СОБРАТЬ_МУСОР</span>(цель)
+        текущая_позиция ← цель
+        мусор_собран ← мусор_собран + 1
+    <span class="keyword">КОНЕЦ ПОКА</span>
+
+    <span class="comment">// Возвращаемся на базу</span>
+    путь_домой ← <span class="sensor">BFS</span>(текущая_позиция, база)
+    <span class="action">ИДТИ_ПО_ПУТИ</span>(путь_домой)
+    <span class="action">ВЫВОД</span>("Задание выполнено! Мусор:", мусор_собран)
+<span class="keyword">КОНЕЦ АЛГОРИТМА</span>
+                    </div>
+                </div>
+
+                <div id="code" class="tab-content">
+                    <h3>Код на Arduino (C++)</h3>
+                    <p>Упрощённый код для робота-сборщика мусора:</p>
+                    <div class="code-block">
+<span class="line-num">1</span><span class="code-comment">// Экологический робот: сбор мусора</span>
+<span class="line-num">2</span><span class="code-keyword">int</span> trashCount = 0;
+<span class="line-num">3</span><span class="code-keyword">int</span> collected = 0;
+<span class="line-num">4</span>
+<span class="line-num">5</span><span class="code-keyword">void</span> <span class="code-func">setup</span>() {
+<span class="line-num">6</span>  <span class="code-func">Serial.begin</span>(9600);
+<span class="line-num">7</span>  <span class="code-func">scanArea</span>();  <span class="code-comment">// карта территории</span>
+<span class="line-num">8</span>}
+<span class="line-num">9</span>
+<span class="line-num">10</span><span class="code-keyword">void</span> <span class="code-func">loop</span>() {
+<span class="line-num">11</span>  <span class="code-keyword">while</span> (collected < trashCount) {
+<span class="line-num">12</span>    Point nearest = <span class="code-func">findNearestTrash</span>();
+<span class="line-num">13</span>    <span class="code-func">goTo</span>(nearest);
+<span class="line-num">14</span>    <span class="code-func">collectTrash</span>();
+<span class="line-num">15</span>    collected++;
+<span class="line-num">16</span>  }
+<span class="line-num">17</span>  <span class="code-func">goToBase</span>();  <span class="code-comment">// возврат на базу</span>
+<span class="line-num">18</span>}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- СЕКЦИЯ 4: Типы алгоритмов -->
+        <!-- ============================================ -->
+        <div class="section">
+            <h2><span>4.</span> Типы алгоритмов в робототехнике</h2>
+
+            <div class="note important">
+                <strong>⚠️ Важно:</strong> Все алгоритмы сводятся к трём базовым структурам: <strong>следование</strong>, <strong>ветвление</strong> и <strong>повторение</strong>. В робототехнике каждая из них имеет конкретное применение.
+            </div>
+
+            <h3>4.1. Линейный (следование) — последовательность действий</h3>
+            <div class="pseudocode robot-code">
+<span class="comment">// Робот проезжает 100 см прямо</span>
+<span class="action">ВКЛЮЧИТЬ</span>(левое_колесо, 255)
+<span class="action">ВКЛЮЧИТЬ</span>(правое_колесо, 255)
+<span class="action">ЖДАТЬ</span>(2000 мс)
+<span class="action">ОСТАНОВИТЬ</span>()
+            </div>
+            <h3>4.2. Ветвление (выбор) — реакция на среду</h3>
+            <div class="pseudocode robot-code">
+<span class="comment">// Робот обходит препятствие</span>
+расстояние ← <span class="sensor">СЧИТАТЬ</span>(ультразвук)
+<span class="keyword">ЕСЛИ</span> расстояние < 20 <span class="keyword">ТОГДА</span>
+    <span class="action">ПОВЕРНУТЬ</span>(лево, 90°)
+    <span class="action">ЕХАТЬ</span>(30 см)
+    <span class="action">ПОВЕРНУТЬ</span>(право, 90°)
+<span class="keyword">ИНАЧЕ</span>
+    <span class="action">ЕХАТЬ</span>(вперёд)
+<span class="keyword">КОНЕЦ ЕСЛИ</span>
+            </div>
+            <h3>4.3. Повторение (цикл) — повторяющиеся действия</h3>
+            <div class="pseudocode robot-code">
+<span class="comment">// Робот сканирует комнату 360°</span>
+угол ← 0
+<span class="keyword">ПОКА</span> угол < 360
+    <span class="action">ПОВЕРНУТЬ</span>(серво, угол)
+    расстояние[угол] ← <span class="sensor">СЧИТАТЬ</span>(ультразвук)
+    угол ← угол + 10
+<span class="keyword">КОНЕЦ ПОКА</span>
+<span class="action">НАРИСОВАТЬ</span>(карта, расстояние[])
+            </div>
+
+            <div class="note eco-note">
+                <strong>🌿 Пример в экологии:</strong> Алгоритм «повторение» используется в системе мониторинга — датчик измеряет температуру воздуха каждые 5 минут и отправляет данные на сервер для построения графиков изменения климата.
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- СЕКЦИЯ 5: Интерактивное задание — Сортировка -->
+        <!-- ============================================ -->
+        <div class="visual-task robot-theme">
+            <h3>🤖 Интерактивное задание: Сортировка отходов роботом</h3>
+            
+            <div class="task-area">
+                <div class="task-description">
+                    <strong>Задание:</strong> Выступите в роли робота-сортировщика! Нажимайте на контейнеры в правильном порядке — от самого лёгкого к самому тяжёлому. Робот должен разложить отходы по весу для оптимальной переработки.
+                </div>
+
+                <div class="step-indicator" id="sortSteps">
+                    <div class="step-dot active"></div>
+                    <div class="step-dot"></div>
+                    <div class="step-dot"></div>
+                    <div class="step-dot"></div>
+                    <div class="step-dot"></div>
+                    <div class="step-dot"></div>
+                </div>
+
+                <div class="sort-container" id="sortContainer">
+                    <div class="sort-item" data-value="340" onclick="selectSortItem(this)">
+                        📦
+                        <span class="item-label">340г</span>
+                    </div>
+                    <div class="sort-item" data-value="120" onclick="selectSortItem(this)">
+                        🥤
+                        <span class="item-label">120г</span>
+                    </div>
+                    <div class="sort-item" data-value="560" onclick="selectSortItem(this)">
+                        🧴
+                        <span class="item-label">560г</span>
+                    </div>
+                    <div class="sort-item" data-value="85" onclick="selectSortItem(this)">
+                        📄
+                        <span class="item-label">85г</span>
+                    </div>
+                    <div class="sort-item" data-value="450" onclick="selectSortItem(this)">
+                        🥫
+                        <span class="item-label">450г</span>
+                    </div>
+                    <div class="sort-item" data-value="210" onclick="selectSortItem(this)">
+                        🍶
+                        <span class="item-label">210г</span>
+                    </div>
+                </div>
+
+                <div class="score" id="sortScore">Разложено: 0 / 6</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="sortProgress"></div>
+                </div>
+
+                <div class="controls">
+                    <button class="btn btn-secondary" onclick="resetSort()">🔄 Начать заново</button>
+                    <button class="hint-toggle" onclick="toggleHint('sortHint')">💡 Как работает сортировка?</button>
+                </div>
+
+                <div class="hint-box" id="sortHint">
+                    <strong>Алгоритм сортировки пузырьком:</strong><br>
+                    На каждом шаге сравниваем два соседних элемента. Если они стоят в неправильном порядке — меняем их местами. «Пузырьки» (большие элементы) всплывают в конец массива. Сложность: O(n²).
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- СЕКЦИЯ 6: Интерактивное задание — Поиск пути -->
+        <!-- ============================================ -->
+        <div class="visual-task eco-theme">
+            <h3>🌿 Интерактивное задание: Навигация экологического робота</h3>
+            
+            <div class="task-area">
+                <div class="task-description">
+                    <strong>Задание:</strong> Экологический робот 🤖 должен найти и собрать <strong>весь мусор</strong> 🗑️ на карте, а затем вернуться на базу 🏁. Стены — непроходимы. Нажмите «Автопоиск» для демонстрации жадного алгоритма на основе BFS.
+                </div>
+
+                <div class="pathfinder-layout">
+                    <div class="pathfinder-left">
+                        <div class="controls" style="margin-bottom: 18px;">
+                            <button class="btn btn-success" onclick="findPathBFS()">🤖 Автопоиск мусора</button>
+                            <button class="btn btn-secondary" onclick="resetPath()">🔄 Новая карта</button>
+                            <button class="hint-toggle" onclick="toggleHint('pathHint')">💡 Как работает BFS?</button>
+                        </div>
+
+                        <div class="pathfinder" id="pathfinder"></div>
+
+                        <div class="score" id="pathSteps">Ходов: 0</div>
+
+                        <div class="hint-box" id="pathHint">
+                            <strong>Жадный алгоритм + BFS:</strong><br>
+                            1. Робот 🤖 стартует с базы<br>
+                            2. BFS находит <strong>ближайший</strong> мусор 🗑️ — робот идёт к нему<br>
+                            3. Собирает мусор, ищет следующий ближайший<br>
+                            4. Когда весь мусор собран — возвращается на базу 🏁<br>
+                            Это жадная стратегия: на каждом шаге выбираем локально лучший вариант!
+                        </div>
+                    </div>
+
+                    <div class="pathfinder-right">
+                        <div class="code-panel">
+                            <div class="code-panel-header">🤖 Алгоритм робота (Python)</div>
+                            <pre class="code-panel-body" id="codeCollect"><div class="code-line" data-line="1"><span class="line-num">1</span><span class="code-keyword">def</span> <span class="code-func">collect_trash</span>(robot, grid):</div><div class="code-line" data-line="2"><span class="line-num">2</span>    <span class="code-comment"># Пока есть мусор на карте</span></div><div class="code-line" data-line="3"><span class="line-num">3</span>    <span class="code-keyword">while</span> <span class="code-func">has_trash</span>(grid):</div><div class="code-line" data-line="4"><span class="line-num">4</span>        </div><div class="code-line" data-line="5"><span class="line-num">5</span>        <span class="code-comment"># Шаг 1: Найти ближайший мусор</span></div><div class="code-line" data-line="6"><span class="line-num">6</span>        nearest = <span class="code-func">find_nearest</span>(</div><div class="code-line" data-line="7"><span class="line-num">7</span>            robot.pos, grid.trash</div><div class="code-line" data-line="8"><span class="line-num">8</span>        )</div><div class="code-line" data-line="9"><span class="line-num">9</span>        </div><div class="code-line" data-line="10"><span class="line-num">10</span>        <span class="code-comment"># Шаг 2: Построить путь (BFS)</span></div><div class="code-line" data-line="11"><span class="line-num">11</span>        path = <span class="code-func">bfs</span>(</div><div class="code-line" data-line="12"><span class="line-num">12</span>            robot.pos, nearest</div><div class="code-line" data-line="13"><span class="line-num">13</span>        )</div><div class="code-line" data-line="14"><span class="line-num">14</span>        </div><div class="code-line" data-line="15"><span class="line-num">15</span>        <span class="code-comment"># Шаг 3: Идти по пути</span></div><div class="code-line" data-line="16"><span class="line-num">16</span>        <span class="code-keyword">for</span> step <span class="code-keyword">in</span> path:</div><div class="code-line" data-line="17"><span class="line-num">17</span>            robot.<span class="code-func">move</span>(step)</div><div class="code-line" data-line="18"><span class="line-num">18</span>            </div><div class="code-line" data-line="19"><span class="line-num">19</span>            <span class="code-comment"># Шаг 4: Собрать мусор</span></div><div class="code-line" data-line="20"><span class="line-num">20</span>            <span class="code-keyword">if</span> grid.<span class="code-func">is_trash</span>(step):</div><div class="code-line" data-line="21"><span class="line-num">21</span>                grid.<span class="code-func">collect</span>(step)</div><div class="code-line" data-line="22"><span class="line-num">22</span>                <span class="code-func">print</span>(<span class="code-string">f"Собрано: {collected}/{total}"</span>)</div><div class="code-line" data-line="23"><span class="line-num">23</span></div><div class="code-line" data-line="24"><span class="line-num">24</span>    <span class="code-comment"># Шаг 5: Вернуться на базу</span></div><div class="code-line" data-line="25"><span class="line-num">25</span>    home = <span class="code-func">bfs</span>(robot.pos, BASE)</div><div class="code-line" data-line="26"><span class="line-num">26</span>    robot.<span class="code-func">move_along</span>(home)</div><div class="code-line" data-line="27"><span class="line-num">27</span>    <span class="code-func">print</span>(<span class="code-string">"Задание выполнено!"</span>)</div></pre>
+
+                            <div class="code-panel-header" style="margin-top: 12px;">🔍 Функция BFS</div>
+                            <pre class="code-panel-body" id="codeBFS"><div class="code-line" data-line="1"><span class="line-num">1</span><span class="code-keyword">def</span> <span class="code-func">bfs</span>(start, goal):</div><div class="code-line" data-line="2"><span class="line-num">2</span>    queue = [start]</div><div class="code-line" data-line="3"><span class="line-num">3</span>    visited = {start}</div><div class="code-line" data-line="4"><span class="line-num">4</span>    parent = {start: <span class="code-keyword">None</span>}</div><div class="code-line" data-line="5"><span class="line-num">5</span>    </div><div class="code-line" data-line="6"><span class="line-num">6</span>    <span class="code-keyword">while</span> queue:</div><div class="code-line" data-line="7"><span class="line-num">7</span>        cell = queue.<span class="code-func">pop</span>(0)</div><div class="code-line" data-line="8"><span class="line-num">8</span>        </div><div class="code-line" data-line="9"><span class="line-num">9</span>        <span class="code-keyword">if</span> cell == goal:</div><div class="code-line" data-line="10"><span class="line-num">10</span>            <span class="code-keyword">return</span> <span class="code-func">reconstruct</span>(parent, goal)</div><div class="code-line" data-line="11"><span class="line-num">11</span>        </div><div class="code-line" data-line="12"><span class="line-num">12</span>        <span class="code-keyword">for</span> neighbor <span class="code-keyword">in</span> <span class="code-func">get_neighbors</span>(cell):</div><div class="code-line" data-line="13"><span class="line-num">13</span>            <span class="code-keyword">if</span> (neighbor <span class="code-keyword">not in</span> visited</div><div class="code-line" data-line="14"><span class="line-num">14</span>                <span class="code-keyword">and not</span> is_wall(neighbor)):</div><div class="code-line" data-line="15"><span class="line-num">15</span>                visited.<span class="code-func">add</span>(neighbor)</div><div class="code-line" data-line="16"><span class="line-num">16</span>                parent[neighbor] = cell</div><div class="code-line" data-line="17"><span class="line-num">17</span>                queue.<span class="code-func">append</span>(neighbor)</div><div class="code-line" data-line="18"><span class="line-num">18</span>    </div><div class="code-line" data-line="19"><span class="line-num">19</span>    <span class="code-keyword">return</span> <span class="code-keyword">None</span>  <span class="code-comment"># путь не найден</span></div></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- СЕКЦИЯ 7: Визуализация сортировки -->
+        <!-- ============================================ -->
+        <div class="visual-task mixed-theme">
+            <h3>👁️ Визуализация: Сортировка данных с датчиков</h3>
+            
+            <div class="task-area">
+                <div class="task-description">
+                    Нажмите «Запустить» и наблюдайте, как алгоритм сортирует массив показаний температуры с экологических датчиков.
+                </div>
+
+                <div class="visual-algo">
+                    <div class="array-display" id="visualArray"></div>
+                    <div class="algorithm-log" id="algorithmLog">
+                        <div class="log-entry">Нажмите «Запустить» для начала сортировки</div>
+                    </div>
+                </div>
+
+                <div class="controls">
+                    <button class="btn btn-primary" onclick="startBubbleSort()">▶️ Запустить</button>
+                    <button class="btn btn-secondary" onclick="resetVisualSort()">🔄 Новые данные</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- СЕКЦИЯ 8: Датчики — Викторина -->
+        <!-- ============================================ -->
+        <div class="section">
+            <h2><span>5.</span> Датчики роботов: викторина</h2>
+            
+            <p>Проверьте знания о датчиках — выберите правильный ответ на каждый вопрос:</p>
+
+            <div class="quiz-area" id="sensorQuiz">
+                <div class="quiz-question" data-correct="2">
+                    <h4>1. Какой датчик измеряет расстояние до объекта (2–400 см)?</h4>
+                    <div class="quiz-options">
+                        <div class="quiz-option" onclick="checkSensorAnswer(this, 0)">🌡️ Датчик температуры</div>
+                        <div class="quiz-option" onclick="checkSensorAnswer(this, 1)">📷 Камера</div>
+                        <div class="quiz-option" onclick="checkSensorAnswer(this, 2)">📡 Ультразвуковой датчик</div>
+                        <div class="quiz-option" onclick="checkSensorAnswer(this, 3)">💡 Фотодатчик</div>
+                    </div>
+                </div>
+
+                <div class="quiz-question" data-correct="1">
+                    <h4>2. Какой датчик определяет влажность почвы для умного полива?</h4>
+                    <div class="quiz-options">
+                        <div class="quiz-option" onclick="checkSensorAnswer(this, 0)">🧭 Гироскоп</div>
+                        <div class="quiz-option" onclick="checkSensorAnswer(this, 1)">💧 Датчик влажности</div>
+                        <div class="quiz-option" onclick="checkSensorAnswer(this, 2)">📡 Ультразвук</div>
+                        <div class="quiz-option" onclick="checkSensorAnswer(this, 3)">📷 Камера</div>
+                    </div>
+                </div>
+
+                <div class="quiz-question" data-correct="0">
+                    <h4>3. Датчик с диапазоном –55°С до +125°С — это:</h4>
+                    <div class="quiz-options">
+                        <div class="quiz-option" onclick="checkSensorAnswer(this, 0)">🌡️ Датчик температуры</div>
+                        <div class="quiz-option" onclick="checkSensorAnswer(this, 1)">💧 Датчик влажности</div>
+                        <div class="quiz-option" onclick="checkSensorAnswer(this, 2)">💡 Фотодатчик</div>
+                        <div class="quiz-option" onclick="checkSensorAnswer(this, 3)">🧭 Гироскоп</div>
+                    </div>
+                </div>
+
+                <div class="quiz-question" data-correct="2">
+                    <h4>4. Какой датчик нужен роботу, чтобы поворачивать и не падать?</h4>
+                    <div class="quiz-options">
+                        <div class="quiz-option" onclick="checkSensorAnswer(this, 0)">📡 Ультразвук</div>
+                        <div class="quiz-option" onclick="checkSensorAnswer(this, 1)">📷 Камера</div>
+                        <div class="quiz-option" onclick="checkSensorAnswer(this, 2)">🧭 Гироскоп / Акселерометр</div>
+                        <div class="quiz-option" onclick="checkSensorAnswer(this, 3)">🌡️ Температура</div>
+                    </div>
+                </div>
+
+                <div class="quiz-question" data-correct="1">
+                    <h4>5. Какой датчик распознаёт объекты и лица?</h4>
+                    <div class="quiz-options">
+                        <div class="quiz-option" onclick="checkSensorAnswer(this, 0)">📡 Ультразвук</div>
+                        <div class="quiz-option" onclick="checkSensorAnswer(this, 1)">📷 Камера</div>
+                        <div class="quiz-option" onclick="checkSensorAnswer(this, 2)">💧 Влажность</div>
+                        <div class="quiz-option" onclick="checkSensorAnswer(this, 3)">🧭 Гироскоп</div>
+                    </div>
+                </div>
+
+                <div class="quiz-question" data-correct="0">
+                    <h4>6. Какой датчик измеряет уровень освещённости?</h4>
+                    <div class="quiz-options">
+                        <div class="quiz-option" onclick="checkSensorAnswer(this, 0)">💡 Фотодатчик</div>
+                        <div class="quiz-option" onclick="checkSensorAnswer(this, 1)">🌡️ Температура</div>
+                        <div class="quiz-option" onclick="checkSensorAnswer(this, 2)">📡 Ультразвук</div>
+                        <div class="quiz-option" onclick="checkSensorAnswer(this, 3)">📷 Камера</div>
+                    </div>
+                </div>
+
+                <div class="score" id="sensorScore">Правильных ответов: 0 / 6</div>
+                <div class="step-indicator" id="sensorDots">
+                    <div class="step-dot active"></div>
+                    <div class="step-dot"></div>
+                    <div class="step-dot"></div>
+                    <div class="step-dot"></div>
+                    <div class="step-dot"></div>
+                    <div class="step-dot"></div>
+                </div>
+
+                <div class="controls">
+                    <button class="btn btn-secondary" onclick="resetSensorQuiz()">🔄 Пройти заново</button>
+                </div>
+
+                <div class="result-message" id="sensorResult" style="display:none;"></div>
+            </div>
+
+            <div class="note robot-note">
+                <strong>🔧 Факт:</strong> Современный робот может содержать более 20 различных датчиков, а данные с них обрабатываются алгоритмами фильтрации (например, фильтр Калмана) для повышения точности.
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- СЕКЦИЯ 9: Алгоритм Евклида -->
+        <!-- ============================================ -->
+        <div class="section">
+            <h2><span>6.</span> Алгоритм Евклида: классика эффективности</h2>
+            
+            <div class="definition eco-definition">
+                <strong>Алгоритм Евклида</strong> — один из древнейших (около 300 г. до н.э.) и наиболее эффективных способов найти НОД (наибольший общий делитель) двух чисел. Используется в криптографии и оптимизации.
+            </div>
+
+            <div class="pseudocode robot-code">
+<span class="comment">// Найти НОД чисел A и B</span>
+<span class="keyword">ПОКА</span> B ≠ 0
+    R ← A mod B    <span class="comment">// остаток от деления</span>
+    A ← B
+    B ← R
+<span class="keyword">КОНЕЦ ПОКА</span>
+ВЫВОД A  <span class="comment">// Это НОД</span>
+            </div>
+
+            <h3>Пример: НОД(48, 18)</h3>
+            <table class="complexity-table">
+                <tr>
+                    <th>Шаг</th>
+                    <th>A</th>
+                    <th>B</th>
+                    <th>R = A mod B</th>
+                </tr>
+                <tr>
+                    <td>1</td>
+                    <td>48</td>
+                    <td>18</td>
+                    <td>12</td>
+                </tr>
+                <tr>
+                    <td>2</td>
+                    <td>18</td>
+                    <td>12</td>
+                    <td>6</td>
+                </tr>
+                <tr>
+                    <td>3</td>
+                    <td>12</td>
+                    <td>6</td>
+                    <td>0</td>
+                </tr>
+                <tr>
+                    <td><strong>Результат</strong></td>
+                    <td><strong>6</strong></td>
+                    <td><strong>0</strong></td>
+                    <td>—</td>
+                </tr>
+            </table>
+            <p><strong>Ответ: НОД(48, 18) = 6</strong></p>
+
+            <div class="note eco-note">
+                <strong>🌿 Применение в экологии:</strong> Алгоритм Евклида используется для оптимизации маршрутов сбора мусора — нахождение общих интервалов для нескольких маршрутов.
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- СЕКЦИЯ 10: Сложность -->
+        <!-- ============================================ -->
+        <div class="section">
+            <h2><span>7.</span> Сложность алгоритмов: зачем это знать?</h2>
+            
+            <p>Сложность показывает, как время работы зависит от объёма данных. Критически важно для роботов с ограниченными ресурсами!</p>
+
+            <table class="complexity-table">
+                <tr>
+                    <th>Обозначение</th>
+                    <th>Название</th>
+                    <th>Пример в робототехнике</th>
+                </tr>
+                <tr>
+                    <td><strong>O(1)</strong></td>
+                    <td>Константная</td>
+                    <td>Включить мотор — одно действие, независимо от размера комнаты</td>
+                </tr>
+                <tr>
+                    <td><strong>O(log n)</strong></td>
+                    <td>Логарифмическая</td>
+                    <td>Бинарный поиск в отсортированном списке waypoints</td>
+                </tr>
+                <tr>
+                    <td><strong>O(n)</strong></td>
+                    <td>Линейная</td>
+                    <td>Проход по массиву показаний 100 датчиков</td>
+                </tr>
+                <tr>
+                    <td><strong>O(n²)</strong></td>
+                    <td>Квадратичная</td>
+                    <td>Сравнение каждого датчика со всеми (сортировка пузырьком)</td>
+                </tr>
+                <tr>
+                    <td><strong>O(2ⁿ)</strong></td>
+                    <td>Экспоненциальная</td>
+                    <td>Перебор всех возможных маршрутов (задача коммивояжёра)</td>
+                </tr>
+            </table>
+
+            <div class="eco-stat">
+                <div class="stat-card">
+                    <div class="stat-label">Время работы Arduino</div>
+                    <div class="stat-value">16 МГц</div>
+                    <div class="stat-label">Ограниченные ресурсы!</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Оперативная память</div>
+                    <div class="stat-value">2 КБ</div>
+                    <div class="stat-label">Нужны эффективные алгоритмы</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Датчиков в современном роботе</div>
+                    <div class="stat-value">20+</div>
+                    <div class="stat-label">Данные обрабатываются в реальном времени</div>
+                </div>
+            </div>
+
+            <div class="note important">
+                <strong>⚠️ Вывод:</strong> Выбор эффективного алгоритма — не абстрактная теория, а необходимость. На Arduino с 2 КБ памяти неправильный алгоритм может привести к зависанию робота!
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- СЕКЦИЯ 11: Тест -->
+        <!-- ============================================ -->
+        <div class="section">
+            <h2><span>8.</span> Проверь себя</h2>
+            
+            <div class="quiz-area">
+                <div class="quiz-question" data-correct="2">
+                    <h4>1. Что такое алгоритм?</h4>
+                    <div class="quiz-options">
+                        <div class="quiz-option" onclick="checkAnswer(this, 0)">Язык программирования Arduino</div>
+                        <div class="quiz-option" onclick="checkAnswer(this, 1)">Электронная плата робота</div>
+                        <div class="quiz-option" onclick="checkAnswer(this, 2)">Конечная последовательность точных шагов для решения задачи</div>
+                        <div class="quiz-option" onclick="checkAnswer(this, 3)">Математическая формула</div>
+                    </div>
+                    <div class="result-message" style="display: none;"></div>
+                </div>
+
+                <div class="quiz-question" data-correct="1">
+                    <h4>2. Какое свойство алгоритма означает, что он обязательно завершится?</h4>
+                    <div class="quiz-options">
+                        <div class="quiz-option" onclick="checkAnswer(this, 0)">Дискретность</div>
+                        <div class="quiz-option" onclick="checkAnswer(this, 1)">Конечность</div>
+                        <div class="quiz-option" onclick="checkAnswer(this, 2)">Точность</div>
+                        <div class="quiz-option" onclick="checkAnswer(this, 3)">Массовость</div>
+                    </div>
+                    <div class="result-message" style="display: none;"></div>
+                </div>
+
+                <div class="quiz-question" data-correct="0">
+                    <h4>3. Какая структура алгоритма позволяет роботу реагировать на препятствие?</h4>
+                    <div class="quiz-options">
+                        <div class="quiz-option" onclick="checkAnswer(this, 0)">Ветвление (выбор)</div>
+                        <div class="quiz-option" onclick="checkAnswer(this, 1)">Следование</div>
+                        <div class="quiz-option" onclick="checkAnswer(this, 2)">Повторение (цикл)</div>
+                        <div class="quiz-option" onclick="checkAnswer(this, 3)">Ввод/вывод</div>
+                    </div>
+                    <div class="result-message" style="display: none;"></div>
+                </div>
+
+                <div class="quiz-question" data-correct="2">
+                    <h4>4. Чему равен НОД(48, 18)?</h4>
+                    <div class="quiz-options">
+                        <div class="quiz-option" onclick="checkAnswer(this, 0)">3</div>
+                        <div class="quiz-option" onclick="checkAnswer(this, 1)">8</div>
+                        <div class="quiz-option" onclick="checkAnswer(this, 2)">6</div>
+                        <div class="quiz-option" onclick="checkAnswer(this, 3)">24</div>
+                    </div>
+                    <div class="result-message" style="display: none;"></div>
+                </div>
+
+                <div class="quiz-question" data-correct="1">
+                    <h4>5. Какая сложность у сортировки пузырьком?</h4>
+                    <div class="quiz-options">
+                        <div class="quiz-option" onclick="checkAnswer(this, 0)">O(n)</div>
+                        <div class="quiz-option" onclick="checkAnswer(this, 1)">O(n²)</div>
+                        <div class="quiz-option" onclick="checkAnswer(this, 2)">O(log n)</div>
+                        <div class="quiz-option" onclick="checkAnswer(this, 3)">O(1)</div>
+                    </div>
+                    <div class="result-message" style="display: none;"></div>
+                </div>
+
+                <div class="quiz-question" data-correct="3">
+                    <h4>6. Какой алгоритм гарантирует нахождение кратчайшего пути?</h4>
+                    <div class="quiz-options">
+                        <div class="quiz-option" onclick="checkAnswer(this, 0)">Пузырьковая сортировка</div>
+                        <div class="quiz-option" onclick="checkAnswer(this, 1)">Алгоритм Евклида</div>
+                        <div class="quiz-option" onclick="checkAnswer(this, 2)">Бинарный поиск</div>
+                        <div class="quiz-option" onclick="checkAnswer(this, 3)">Поиск в ширину (BFS)</div>
+                    </div>
+                    <div class="result-message" style="display: none;"></div>
+                </div>
+            </div>
+
+            <div id="quizResult" style="display: none; text-align: center; margin-top: 22px;">
+                <div class="result-message success" style="font-size: 1.2em;"></div>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- СЕКЦИЯ 12: Итоги -->
+        <!-- ============================================ -->
+        <div class="section">
+            <h2><span>9.</span> Итоги урока</h2>
+            
+            <ul class="examples-list">
+                <li>
+                    <span class="icon">✅</span>
+                    <div><strong>Алгоритм</strong> — конечная последовательность точных шагов для решения задачи</div>
+                </li>
+                <li class="robot-item">
+                    <span class="icon">🤖</span>
+                    <div><strong>В робототехнике:</strong> алгоритмы — это «мозги» робота, управляющие датчиками и моторами</div>
+                </li>
+                <li class="eco-item">
+                    <span class="icon">🌿</span>
+                    <div><strong>В экологии:</strong> алгоритмы помогают мониторить природу, сортировать отходы, оптимизировать ресурсы</div>
+                </li>
+                <li>
+                    <span class="icon">✅</span>
+                    <div><strong>Три структуры:</strong> следование, ветвление, повторение — основа любых программ</div>
+                </li>
+                <li>
+                    <span class="icon">✅</span>
+                    <div><strong>Запись:</strong> естественный язык, псевдокод, блок-схема, код Arduino</div>
+                </li>
+                <li>
+                    <span class="icon">✅</span>
+                    <div><strong>Сложность:</strong> O(1), O(log n), O(n), O(n²) — выбор алгоритма влияет на производительность</div>
+                </li>
+                <li class="robot-item">
+                    <span class="icon">🔧</span>
+                    <div><strong>Датчики:</strong> ультразвук, температура, влажность, камера, гироскоп — «органы чувств» робота</div>
+                </li>
+            </ul>
+
+            <div class="divider"></div>
+
+            <div class="note eco-note" style="margin-top: 20px;">
+                <strong>🌍 Задание для дома:</strong> Придумайте алгоритм для экологического робота, который патрулирует лес и определяет наличие лесных пожаров по температуре и дыму. Запишите его псевдокодом и нарисуйте блок-схему.
+            </div>
+        </div>
+    </div>
+
+    <div class="section" style="text-align: center; padding: 30px 35px;">
+        <h2 style="color: #0984e3; border-bottom-color: #0984e3; justify-content: center;">📚 Другие уроки</h2>
+        <div class="properties" style="margin-top: 20px;">
+            <a href="index2.html" class="property-card" style="text-decoration: none; color: white;">
+                <h4>Урок 2</h4>
+                <p>Продолжение изучения алгоритмов</p>
+            </a>
+            <a href="index3.html" class="property-card robot" style="text-decoration: none; color: white;">
+                <h4>Урок 3</h4>
+                <p>Урок 3</p>
+            </a>
+        </div>
+    </div>
+
+    <footer>
+        <p>🤖 Информатика 9-10 класс | Робототехника и экология</p>
+        <p>Алгоритмы — основа умных технологий</p>
+    </footer>
+
+    <script>
+        // === Табы ===
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // === Подсказки ===
+        function toggleHint(hintId) {
+            const hint = document.getElementById(hintId);
+            hint.classList.toggle('visible');
+        }
+
+        // === Сортировка (интерактивная) ===
+        let sortCorrect = 0;
+        let selectedItems = [];
+        let sortedValues = [];
+
+        function initSort() {
+            const items = document.querySelectorAll('.sort-item');
+            sortedValues = Array.from(items).map(el => parseInt(el.dataset.value)).sort((a, b) => a - b);
+        }
+
+        function selectSortItem(item) {
+            if (item.classList.contains('sorted')) return;
+            
+            const value = parseInt(item.dataset.value);
+            const expectedValue = sortedValues[sortCorrect];
+            
+            if (value === expectedValue) {
+                item.classList.add('sorted');
+                sortCorrect++;
+                selectedItems.push(item);
+                
+                document.getElementById('sortScore').textContent = `Разложено: ${sortCorrect} / 6`;
+                document.getElementById('sortProgress').style.width = `${(sortCorrect / 6) * 100}%`;
+                
+                const dots = document.querySelectorAll('#sortSteps .step-dot');
+                if (sortCorrect > 0) dots[sortCorrect - 1].classList.remove('active');
+                if (sortCorrect < 6) dots[sortCorrect].classList.add('active');
+                if (sortCorrect > 0) dots[sortCorrect - 1].classList.add('completed');
+                
+                if (sortCorrect === 6) {
+                    document.getElementById('sortScore').textContent = '🎉 Робот успешно разложил все отходы!';
+                }
+            } else {
+                item.style.animation = 'none';
+                item.offsetHeight;
+                item.style.animation = 'shake 0.3s';
+                item.style.background = '#e17055';
+                item.style.color = 'white';
+                setTimeout(() => {
+                    item.style.background = 'white';
+                    item.style.color = '#00b894';
+                }, 500);
+            }
+        }
+
+        function resetSort() {
+            sortCorrect = 0;
+            selectedItems = [];
+            const items = document.querySelectorAll('.sort-item');
+            items.forEach(item => {
+                item.classList.remove('sorted', 'selected');
+                item.style.background = 'white';
+                item.style.color = '#00b894';
+            });
+            
+            const values = [340, 120, 560, 85, 450, 210].sort(() => Math.random() - 0.5);
+            const labels = ['340г', '120г', '560г', '85г', '450г', '210г'];
+            const icons = ['📦', '🥤', '🧴', '📄', '🥫', '🍶'];
+            
+            items.forEach((item, i) => {
+                item.dataset.value = values[i];
+                item.innerHTML = `${icons[i]}<span class="item-label">${labels[i]}</span>`;
+            });
+            
+            initSort();
+            document.getElementById('sortScore').textContent = 'Разложено: 0 / 6';
+            document.getElementById('sortProgress').style.width = '0%';
+            
+            const dots = document.querySelectorAll('#sortSteps .step-dot');
+            dots.forEach((dot, i) => {
+                dot.classList.remove('completed', 'active');
+                if (i === 0) dot.classList.add('active');
+            });
+        }
+
+        // === Поиск пути ===
+        let grid = [];
+        let pathfinderSteps = 0;
+        const gridSize = 8;
+        let trashCount = 0;
+        let trashCollected = 0;
+
+        function initPathfinder() {
+            grid = [];
+            pathfinderSteps = 0;
+            trashCount = 0;
+            trashCollected = 0;
+            const container = document.getElementById('pathfinder');
+            container.innerHTML = '';
+            
+            const trashPositions = [];
+            while (trashPositions.length < 6) {
+                const r = Math.floor(Math.random() * gridSize);
+                const c = Math.floor(Math.random() * gridSize);
+                if ((r === 0 && c === 0) || (r === gridSize-1 && c === gridSize-1)) continue;
+                if (trashPositions.some(p => p[0] === r && p[1] === c)) continue;
+                trashPositions.push([r, c]);
+            }
+
+            const wallPositions = [];
+            while (wallPositions.length < 5) {
+                const r = Math.floor(Math.random() * gridSize);
+                const c = Math.floor(Math.random() * gridSize);
+                if ((r === 0 && c === 0) || (r === gridSize-1 && c === gridSize-1)) continue;
+                if (trashPositions.some(p => p[0] === r && p[1] === c)) continue;
+                if (wallPositions.some(p => p[0] === r && p[1] === c)) continue;
+                wallPositions.push([r, c]);
+            }
+            
+            for (let i = 0; i < gridSize; i++) {
+                grid[i] = [];
+                for (let j = 0; j < gridSize; j++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'path-cell';
+                    cell.dataset.row = i;
+                    cell.dataset.col = j;
+                    cell.onclick = () => clickCell(cell, i, j);
+                    
+                    if (i === 0 && j === 0) {
+                        cell.classList.add('start');
+                        cell.textContent = '🤖';
+                        grid[i][j] = 'start';
+                    } else if (i === gridSize-1 && j === gridSize-1) {
+                        cell.classList.add('end');
+                        cell.textContent = '🏁';
+                        grid[i][j] = 'end';
+                    } else if (wallPositions.some(p => p[0] === i && p[1] === j)) {
+                        cell.classList.add('wall');
+                        grid[i][j] = 'wall';
+                    } else if (trashPositions.some(p => p[0] === i && p[1] === j)) {
+                        cell.classList.add('trash');
+                        cell.textContent = '🗑️';
+                        grid[i][j] = 'trash';
+                        trashCount++;
+                    } else {
+                        grid[i][j] = 'empty';
+                    }
+                    
+                    container.appendChild(cell);
+                }
+            }
+            
+            updatePathScore();
+        }
+
+        function updatePathScore() {
+            document.getElementById('pathSteps').textContent = `Ходов: ${pathfinderSteps} | Мусор собран: ${trashCollected}/${trashCount}`;
+        }
+
+        function clickCell(cell, row, col) {
+            if (cell.classList.contains('wall') || cell.classList.contains('start') || 
+                cell.classList.contains('end') || cell.classList.contains('visited') || cell.classList.contains('path')) return;
+            
+            cell.classList.add('visited');
+            pathfinderSteps++;
+
+            if (grid[row][col] === 'trash') {
+                trashCollected++;
+                cell.textContent = '!';
+            }
+
+            updatePathScore();
+            
+            if (row === gridSize-1 && col === gridSize-1) {
+                document.getElementById('pathSteps').textContent = `База Reached! Ходов: ${pathfinderSteps} | Мусор: ${trashCollected}/${trashCount}`;
+            }
+        }
+
+        // === Анимация подсветки кода ===
+        let prevHighlightCollect = null;
+        let prevHighlightBFS = null;
+
+        function highlightCode(panelId, lineNum) {
+            const panel = document.getElementById(panelId);
+            if (!panel) return;
+            const lines = panel.querySelectorAll('.code-line');
+
+            const prevId = panelId === 'codeCollect' ? prevHighlightCollect : prevHighlightBFS;
+            if (prevId) {
+                const prev = panel.querySelector(`.code-line[data-line="${prevId}"]`);
+                if (prev) {
+                    prev.classList.remove('active');
+                    prev.classList.add('executed');
+                }
+            }
+
+            const target = panel.querySelector(`.code-line[data-line="${lineNum}"]`);
+            if (target) {
+                target.classList.remove('executed');
+                target.classList.add('active');
+                target.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+            }
+
+            if (panelId === 'codeCollect') prevHighlightCollect = lineNum;
+            else prevHighlightBFS = lineNum;
+        }
+
+        function clearHighlights() {
+            document.querySelectorAll('.code-line').forEach(el => {
+                el.classList.remove('active', 'executed');
+            });
+            prevHighlightCollect = null;
+            prevHighlightBFS = null;
+        }
+
+        async function findPathBFS() {
+            resetPath();
+            clearHighlights();
+
+            const cells = document.querySelectorAll('.path-cell');
+            const getCell = (r, c) => cells[r * gridSize + c];
+
+            function bfs(startR, startC, endR, endC) {
+                const q = [[startR, startC]];
+                const vis = new Set();
+                vis.add(`${startR},${startC}`);
+                const par = {};
+                par[`${startR},${startC}`] = null;
+
+                while (q.length > 0) {
+                    const [r, c] = q.shift();
+                    if (r === endR && c === endC) {
+                        const path = [];
+                        let cur = `${endR},${endC}`;
+                        while (cur) {
+                            const [pr, pc] = cur.split(',').map(Number);
+                            path.unshift([pr, pc]);
+                            cur = par[cur];
+                        }
+                        return path;
+                    }
+                    for (const [nr, nc] of [[r-1,c],[r+1,c],[r,c-1],[r,c+1]]) {
+                        const key = `${nr},${nc}`;
+                        if (nr >= 0 && nr < gridSize && nc >= 0 && nc < gridSize &&
+                            !vis.has(key) && grid[nr][nc] !== 'wall') {
+                            vis.add(key);
+                            par[key] = `${r},${c}`;
+                            q.push([nr, nc]);
+                        }
+                    }
+                }
+                return null;
+            }
+
+            let curR = 0, curC = 0;
+            let totalCollected = 0;
+            let stepCount = 0;
+
+            function getTrashPositions() {
+                const positions = [];
+                for (let i = 0; i < gridSize; i++)
+                    for (let j = 0; j < gridSize; j++)
+                        if (grid[i][j] === 'trash') positions.push([i, j]);
+                return positions;
+            }
+
+            async function moveRobot(path) {
+                for (let i = 1; i < path.length; i++) {
+                    await new Promise(res => setTimeout(res, 150));
+                    const [r, c] = path[i];
+                    const [pr, pc] = path[i-1];
+
+                    const prevCell = getCell(pr, pc);
+                    prevCell.textContent = '*';
+                    prevCell.classList.add('path');
+
+                    const curCell = getCell(r, c);
+                    curCell.classList.remove('visited', 'trash');
+                    curCell.classList.add('path');
+                    curCell.textContent = '🤖';
+
+                    if (grid[r][c] === 'trash') {
+                        grid[r][c] = 'collected';
+                        totalCollected++;
+                        await new Promise(res => setTimeout(res, 200));
+                        curCell.textContent = '✨';
+                        curCell.classList.add('collected');
+                    }
+
+                    stepCount++;
+                    document.getElementById('pathSteps').textContent =
+                        `Робот идёт... Ходов: ${stepCount} | Мусор собран: ${totalCollected}/${trashCount}`;
+                }
+                curR = path[path.length - 1][0];
+                curC = path[path.length - 1][1];
+            }
+
+            document.getElementById('pathSteps').textContent =
+                `🤖 Робот стартовал! Мусор: 0/${trashCount}`;
+
+            highlightCode('codeCollect', 1);
+            await new Promise(res => setTimeout(res, 400));
+            highlightCode('codeCollect', 3);
+            await new Promise(res => setTimeout(res, 400));
+
+            let trashLeft = getTrashPositions();
+            while (trashLeft.length > 0) {
+                highlightCode('codeCollect', 5);
+                await new Promise(res => setTimeout(res, 200));
+
+                let bestPath = null;
+                let bestDist = Infinity;
+
+                for (const [tr, tc] of trashLeft) {
+                    await new Promise(res => setTimeout(res, 0));
+                    const p = bfs(curR, curC, tr, tc);
+                    if (p && p.length < bestDist) {
+                        bestDist = p.length;
+                        bestPath = p;
+                    }
+                }
+
+                if (!bestPath) break;
+                highlightCode('codeCollect', 11);
+                await new Promise(res => setTimeout(res, 300));
+                highlightCode('codeCollect', 16);
+
+                await moveRobot(bestPath);
+
+                highlightCode('codeCollect', 20);
+                await new Promise(res => setTimeout(res, 250));
+                highlightCode('codeCollect', 21);
+                await new Promise(res => setTimeout(res, 200));
+
+                trashLeft = getTrashPositions();
+            }
+
+            document.getElementById('pathSteps').textContent =
+                `✅ Весь мусор собран! Возвращаемся на базу... Ходов: ${stepCount} | Мусор: ${totalCollected}/${trashCount}`;
+
+            highlightCode('codeCollect', 24);
+            await new Promise(res => setTimeout(res, 500));
+            highlightCode('codeCollect', 25);
+            await new Promise(res => setTimeout(res, 300));
+
+            const pathToBase = bfs(curR, curC, gridSize - 1, gridSize - 1);
+            if (pathToBase) {
+                await moveRobot(pathToBase);
+            }
+
+            highlightCode('codeCollect', 26);
+            await new Promise(res => setTimeout(res, 300));
+
+            getCell(0, 0).textContent = '🤖';
+            getCell(0, 0).classList.add('path');
+            getCell(gridSize - 1, gridSize - 1).textContent = '🏁';
+            getCell(gridSize - 1, gridSize - 1).classList.add('path');
+
+            highlightCode('codeCollect', 27);
+            await new Promise(res => setTimeout(res, 200));
+            document.getElementById('pathSteps').textContent =
+                `🎉 Задание выполнено! Ходов: ${stepCount} | Весь мусор собран: ${totalCollected}/${trashCount}`;
+        }
+
+        function resetPath() {
+            clearHighlights();
+            initPathfinder();
+        }
+
+        // === Визуальная сортировка пузырьком ===
+        let visualArray = [42, 17, 35, 8, 29, 53, 12];
+        let isSorting = false;
+
+        function renderVisualArray(highlights = {}) {
+            const container = document.getElementById('visualArray');
+            container.innerHTML = '';
+            const labels = ['°C', '°C', '°C', '°C', '°C', '°C', '°C'];
+            visualArray.forEach((val, i) => {
+                const el = document.createElement('div');
+                el.className = 'array-element';
+                el.innerHTML = `${val}<span class="el-label">${labels[i]}</span>`;
+                
+                if (highlights.comparing && highlights.comparing.includes(i)) {
+                    el.classList.add('comparing');
+                }
+                if (highlights.swapping && highlights.swapping.includes(i)) {
+                    el.classList.add('swapping');
+                }
+                if (highlights.sorted && highlights.sorted.includes(i)) {
+                    el.classList.add('sorted');
+                }
+                
+                container.appendChild(el);
+            });
+        }
+
+        function addLog(message, type = '') {
+            const log = document.getElementById('algorithmLog');
+            const entry = document.createElement('div');
+            entry.className = `log-entry ${type}`;
+            entry.textContent = message;
+            log.appendChild(entry);
+            log.scrollTop = log.scrollHeight;
+        }
+
+        async function startBubbleSort() {
+            if (isSorting) return;
+            isSorting = true;
+            
+            document.getElementById('algorithmLog').innerHTML = '';
+            addLog('Начинаем сортировку показаний датчиков...', '');
+            
+            const n = visualArray.length;
+            const sorted = [];
+            
+            for (let i = 0; i < n - 1; i++) {
+                addLog(`Проход ${i + 1}:`, '');
+                
+                for (let j = 0; j < n - i - 1; j++) {
+                    renderVisualArray({ comparing: [j, j+1], sorted });
+                    addLog(`  Сравниваем ${visualArray[j]}°C и ${visualArray[j+1]}°C`, 'compare');
+                    
+                    await new Promise(resolve => setTimeout(resolve, 350));
+                    
+                    if (visualArray[j] > visualArray[j + 1]) {
+                        [visualArray[j], visualArray[j + 1]] = [visualArray[j + 1], visualArray[j]];
+                        renderVisualArray({ swapping: [j, j+1], sorted });
+                        addLog(`  Меняем местами: [${visualArray[j]}°C, ${visualArray[j+1]}°C]`, 'swap');
+                        await new Promise(resolve => setTimeout(resolve, 350));
+                    }
+                }
+                
+                sorted.push(n - i - 1);
+                renderVisualArray({ sorted });
+                addLog(`  Показание ${visualArray[n-i-1]}°C на своём месте`, 'done');
+            }
+            
+            sorted.push(0);
+            renderVisualArray({ sorted });
+            addLog('✅ Сортировка завершена! Данные готовы к анализу.', 'done');
+            isSorting = false;
+        }
+
+        function resetVisualSort() {
+            isSorting = false;
+            visualArray = Array.from({length: 7}, () => Math.floor(Math.random() * 45) + 5);
+            renderVisualArray();
+            document.getElementById('algorithmLog').innerHTML = '<div class="log-entry">Нажмите «Запустить» для начала сортировки</div>';
+        }
+
+        // === Тест ===
+        let answeredQuestions = 0;
+        let correctAnswers = 0;
+
+        function checkAnswer(option, answerIndex) {
+            const question = option.closest('.quiz-question');
+            const correctIndex = parseInt(question.dataset.correct);
+            const resultMessage = question.querySelector('.result-message');
+            
+            if (question.classList.contains('answered')) return;
+            question.classList.add('answered');
+            answeredQuestions++;
+            
+            const options = question.querySelectorAll('.quiz-option');
+            options.forEach(opt => opt.style.pointerEvents = 'none');
+            
+            if (answerIndex === correctIndex) {
+                option.classList.add('correct');
+                resultMessage.textContent = '✅ Правильно!';
+                resultMessage.className = 'result-message success';
+                correctAnswers++;
+            } else {
+                option.classList.add('incorrect');
+                options[correctIndex].classList.add('correct');
+                resultMessage.textContent = '❌ Неправильно. Правильный ответ выделен зелёным.';
+                resultMessage.className = 'result-message error';
+            }
+            resultMessage.style.display = 'block';
+            
+            if (answeredQuestions === 6) {
+                setTimeout(() => {
+                    const finalResult = document.getElementById('quizResult');
+                    finalResult.style.display = 'block';
+                    const msg = finalResult.querySelector('.result-message');
+                    if (correctAnswers === 6) {
+                        msg.textContent = `🏆 Отлично! ${correctAnswers}/6 — Вы готовы программировать роботов!`;
+                        msg.className = 'result-message success';
+                    } else if (correctAnswers >= 4) {
+                        msg.textContent = `👍 Хорошо! ${correctAnswers}/6 — Почти идеально!`;
+                        msg.className = 'result-message success';
+                    } else {
+                        msg.textContent = `📚 ${correctAnswers}/6 — Перечитайте теорию и попробуйте снова!`;
+                        msg.className = 'result-message error';
+                    }
+                }, 500);
+            }
+        }
+
+        // === Викторина по датчикам ===
+        let sensorAnswered = 0;
+        let sensorCorrect = 0;
+
+        function checkSensorAnswer(option, answerIndex) {
+            const question = option.closest('.quiz-question');
+            const correctIndex = parseInt(question.dataset.correct);
+
+            if (question.classList.contains('answered')) return;
+            question.classList.add('answered');
+            sensorAnswered++;
+
+            const options = question.querySelectorAll('.quiz-option');
+            options.forEach(opt => opt.style.pointerEvents = 'none');
+
+            const dots = document.querySelectorAll('#sensorDots .step-dot');
+
+            if (answerIndex === correctIndex) {
+                option.classList.add('correct');
+                sensorCorrect++;
+                if (dots[sensorAnswered - 1]) dots[sensorAnswered - 1].classList.add('completed');
+            } else {
+                option.classList.add('incorrect');
+                options[correctIndex].classList.add('correct');
+            }
+
+            document.getElementById('sensorScore').textContent = `Правильных ответов: ${sensorCorrect} / 6`;
+
+            if (sensorAnswered === 6) {
+                setTimeout(() => {
+                    const result = document.getElementById('sensorResult');
+                    result.style.display = 'block';
+                    if (sensorCorrect === 6) {
+                        result.textContent = '🏆 Отлично! Вы отлично знаете датчики!';
+                        result.className = 'result-message success';
+                    } else if (sensorCorrect >= 4) {
+                        result.textContent = `👍 Хорошо! ${sensorCorrect}/6 — Почти идеально!`;
+                        result.className = 'result-message success';
+                    } else {
+                        result.textContent = `📚 ${sensorCorrect}/6 — Перечитайте описание датчиков и попробуйте снова!`;
+                        result.className = 'result-message error';
+                    }
+                }, 500);
+            }
+        }
+
+        function resetSensorQuiz() {
+            sensorAnswered = 0;
+            sensorCorrect = 0;
+            document.getElementById('sensorScore').textContent = 'Правильных ответов: 0 / 6';
+            document.getElementById('sensorResult').style.display = 'none';
+            document.querySelectorAll('#sensorQuiz .quiz-question').forEach(q => {
+                q.classList.remove('answered');
+                q.querySelectorAll('.quiz-option').forEach(o => {
+                    o.classList.remove('correct', 'incorrect');
+                    o.style.pointerEvents = 'auto';
+                });
+            });
+            document.querySelectorAll('#sensorDots .step-dot').forEach((d, i) => {
+                d.classList.remove('completed');
+                d.classList.toggle('active', i === 0);
+            });
+        }
+
+        // === Инициализация ===
+        document.addEventListener('DOMContentLoaded', () => {
+            initSort();
+            initPathfinder();
+            renderVisualArray();
+        });
+    </script>
+</body>
+</html>

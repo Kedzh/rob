@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Механика и схемотехника | Информатика 10-11 класс</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.7;
+            color: #2d3436;
+            background: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 50%, #74b9ff 100%);
+            min-height: 100vh;
+            font-size: 18px;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        @media (min-width: 1200px) { .container { max-width: 1100px; } }
+        @media (min-width: 1500px) { .container { max-width: 1300px; } }
+
+        header {
+            text-align: center;
+            padding: 50px 20px;
+            color: white;
+        }
+
+        header h1 {
+            font-size: 2.8em;
+            margin-bottom: 12px;
+            text-shadow: 2px 2px 6px rgba(0,0,0,0.25);
+        }
+
+        header p {
+            font-size: 1.35em;
+            opacity: 0.95;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.25);
+            padding: 6px 18px;
+            border-radius: 20px;
+            margin-top: 15px;
+            font-size: 1em;
+            backdrop-filter: blur(5px);
+        }
+
+        .badge:first-child {
+            background: rgba(255,255,255,0.35);
+            font-weight: bold;
+            font-size: 1.1em;
+            letter-spacing: 0.5px;
+        }
+
+        .section {
+            background: white;
+            border-radius: 20px;
+            padding: 35px;
+            margin-bottom: 30px;
+            box-shadow: 0 12px 45px rgba(0,0,0,0.12);
+        }
+
+        .section h2 {
+            color: #6c5ce7;
+            font-size: 1.9em;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 3px solid #6c5ce7;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section h3 {
+            color: #0984e3;
+            margin: 25px 0 12px;
+            font-size: 1.35em;
+        }
+
+        .definition {
+            background: linear-gradient(135deg, #f5f0ff 0%, #e8e0ff 100%);
+            border-left: 5px solid #6c5ce7;
+            padding: 22px;
+            border-radius: 0 15px 15px 0;
+            margin: 20px 0;
+            font-size: 1.1em;
+        }
+
+        .definition strong { color: #6c5ce7; }
+
+        .mech-definition {
+            border-left-color: #00cec9;
+        }
+
+        .mech-definition strong { color: #00cec9; }
+
+        .elec-definition {
+            border-left-color: #e17055;
+        }
+
+        .elec-definition strong { color: #e17055; }
+
+        .properties {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+            margin: 25px 0;
+        }
+
+        .property-card {
+            background: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%);
+            color: white;
+            padding: 22px;
+            border-radius: 16px;
+            text-align: center;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .property-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 10px 30px rgba(108,92,231,0.35);
+        }
+
+        .property-card.mech { background: linear-gradient(135deg, #00cec9 0%, #55efc4 100%); }
+        .property-card.elec { background: linear-gradient(135deg, #e17055 0%, #fdcb6e 100%); }
+        .property-card.arduino { background: linear-gradient(135deg, #0984e3 0%, #74b9ff 100%); }
+
+        .property-card h4 { font-size: 1.35em; margin-bottom: 10px; }
+        .property-card p { font-size: 0.93em; opacity: 0.95; }
+
+        .visual-task {
+            border-radius: 20px;
+            padding: 35px;
+            margin: 30px 0;
+            color: white;
+        }
+
+        .visual-task.mech-theme {
+            background: linear-gradient(135deg, #00cec9 0%, #55efc4 50%, #81ecec 100%);
+        }
+
+        .visual-task.elec-theme {
+            background: linear-gradient(135deg, #e17055 0%, #fdcb6e 50%, #ffeaa7 100%);
+        }
+
+        .visual-task.mixed-theme {
+            background: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 50%, #74b9ff 100%);
+        }
+
+        .visual-task h3 {
+            color: white;
+            font-size: 1.6em;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .task-area {
+            background: rgba(255,255,255,0.18);
+            border-radius: 16px;
+            padding: 22px;
+            margin: 15px 0;
+            backdrop-filter: blur(3px);
+        }
+
+        .task-description {
+            margin-bottom: 15px;
+            font-size: 1.15em;
+            line-height: 1.8;
+        }
+
+        .controls {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 18px;
+        }
+
+        .btn {
+            padding: 13px 32px;
+            border: none;
+            border-radius: 28px;
+            font-size: 1.05em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .btn-primary { background: white; color: #6c5ce7; }
+        .btn-primary:hover { transform: scale(1.05); box-shadow: 0 6px 22px rgba(0,0,0,0.2); }
+        .btn-secondary { background: rgba(255,255,255,0.3); color: white; border: 2px solid white; }
+        .btn-secondary:hover { background: rgba(255,255,255,0.45); }
+        .btn-success { background: #00b894; color: white; }
+        .btn-success:hover { background: #00a884; }
+
+        .pseudocode {
+            background: #1e272e;
+            color: #d2dae2;
+            padding: 22px;
+            border-radius: 16px;
+            font-family: 'Courier New', monospace;
+            font-size: 1em;
+            line-height: 1.9;
+            overflow-x: auto;
+            margin: 18px 0;
+            border-left: 4px solid #6c5ce7;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .pseudocode .keyword { color: #ffeaa7; font-weight: bold; }
+        .pseudocode .comment { color: #55efc4; font-style: italic; }
+        .pseudocode .sensor { color: #74b9ff; }
+        .pseudocode .action { color: #fd79a8; }
+
+        .note {
+            background: #fffbf0;
+            border-left: 4px solid #fdcb6e;
+            padding: 18px;
+            border-radius: 0 12px 12px 0;
+            margin: 18px 0;
+            font-size: 1.05em;
+        }
+
+        .note strong { color: #e17055; }
+        .note.important { background: #fff0f0; border-left-color: #e17055; }
+        .note.mech-note { background: #f0fff4; border-left-color: #00cec9; }
+        .note.mech-note strong { color: #00cec9; }
+        .note.elec-note { background: #fff5f0; border-left-color: #e17055; }
+        .note.elec-note strong { color: #e17055; }
+        .note.robot-note { background: #f5f0ff; border-left-color: #6c5ce7; }
+        .note.robot-note strong { color: #6c5ce7; }
+
+        .complexity-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 22px 0;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .complexity-table th,
+        .complexity-table td {
+            padding: 16px;
+            text-align: left;
+            border-bottom: 1px solid #dfe6e9;
+            font-size: 1em;
+        }
+
+        .complexity-table th { background: #6c5ce7; color: white; }
+        .complexity-table tr:hover { background: #f5f0ff; }
+
+        .quiz-area { margin: 25px 0; }
+
+        .quiz-question {
+            background: #f8f9fa;
+            padding: 22px;
+            border-radius: 16px;
+            margin: 18px 0;
+            border: 2px solid transparent;
+            transition: border-color 0.3s;
+        }
+
+        .quiz-question:hover { border-color: #6c5ce730; }
+        .quiz-question h4 { margin-bottom: 16px; color: #2d3436; font-size: 1.1em; }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .quiz-option {
+            padding: 14px 22px;
+            background: white;
+            border: 2px solid #dfe6e9;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1.05em;
+        }
+
+        .quiz-option:hover { border-color: #6c5ce7; background: #f5f0ff; }
+        .quiz-option.correct { border-color: #00b894; background: #d4f5e9; }
+        .quiz-option.incorrect { border-color: #d63031; background: #ffeaea; }
+
+        .result-message {
+            text-align: center;
+            padding: 16px;
+            border-radius: 12px;
+            margin-top: 16px;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .result-message.success { background: #d4f5e9; color: #00794d; }
+        .result-message.error { background: #ffeaea; color: #c0392b; }
+
+        .score {
+            font-size: 1.3em;
+            text-align: center;
+            margin: 12px 0;
+        }
+
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 16px 0;
+        }
+
+        .step-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+            transition: all 0.3s;
+        }
+
+        .step-dot.active { background: white; transform: scale(1.35); }
+        .step-dot.completed { background: #55efc4; }
+
+        .hint-toggle {
+            background: rgba(255,255,255,0.22);
+            border: none;
+            color: white;
+            padding: 9px 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.98em;
+            margin-top: 12px;
+            transition: background 0.3s;
+        }
+
+        .hint-toggle:hover { background: rgba(255,255,255,0.35); }
+
+        .hint-box {
+            background: rgba(255,255,255,0.12);
+            padding: 16px;
+            border-radius: 12px;
+            margin-top: 16px;
+            display: none;
+            font-size: 1.05em;
+        }
+
+        .hint-box.visible { display: block; animation: fadeIn 0.3s; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .code-block {
+            background: #1e272e;
+            color: #d2dae2;
+            padding: 20px;
+            border-radius: 14px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95em;
+            line-height: 1.8;
+            overflow-x: auto;
+            margin: 18px 0;
+            border: 1px solid #2d3436;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .code-block .line-num { color: #636e72; margin-right: 15px; user-select: none; }
+        .code-block .code-comment { color: #55efc4; }
+        .code-block .code-keyword { color: #fdcb6e; }
+        .code-block .code-func { color: #74b9ff; }
+
+        .sensor-card {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 18px;
+            margin: 22px 0;
+        }
+
+        .sensor-item {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 14px;
+            border-top: 4px solid #6c5ce7;
+            transition: transform 0.2s;
+        }
+
+        .sensor-item:hover { transform: translateY(-4px); }
+        .sensor-item h4 { color: #6c5ce7; margin-bottom: 8px; font-size: 1.2em; }
+        .sensor-item .sensor-icon { font-size: 2.2em; margin-bottom: 10px; }
+
+        .eco-stat {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin: 22px 0;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%);
+            color: white;
+            padding: 22px;
+            border-radius: 16px;
+            text-align: center;
+        }
+
+        .stat-card .stat-value { font-size: 2.4em; font-weight: bold; margin: 8px 0; }
+        .stat-card .stat-label { font-size: 0.9em; opacity: 0.9; }
+
+        .examples-list { list-style: none; padding: 0; }
+
+        .examples-list li {
+            padding: 16px;
+            margin: 12px 0;
+            background: #f8f9fa;
+            border-radius: 12px;
+            border-left: 5px solid #6c5ce7;
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            transition: transform 0.2s;
+        }
+
+        .examples-list li:hover { transform: translateX(5px); }
+        .examples-list li.mech-item { border-left-color: #00cec9; }
+        .examples-list li.elec-item { border-left-color: #e17055; }
+
+        .examples-list li .icon {
+            font-size: 2.2em;
+            min-width: 45px;
+            text-align: center;
+        }
+
+        .calc-area {
+            background: #1e272e;
+            color: #d2dae2;
+            padding: 22px;
+            border-radius: 16px;
+            margin: 18px 0;
+        }
+
+        .calc-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 12px 0;
+            flex-wrap: wrap;
+        }
+
+        .calc-row label {
+            min-width: 160px;
+            font-size: 1.05em;
+        }
+
+        .calc-row input, .calc-row select {
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 2px solid #3d4852;
+            background: #2d3436;
+            color: #d2dae2;
+            font-size: 1em;
+            min-width: 120px;
+        }
+
+        .calc-row input:focus, .calc-row select:focus {
+            outline: none;
+            border-color: #6c5ce7;
+        }
+
+        .calc-result {
+            background: #6c5ce7;
+            color: white;
+            padding: 16px;
+            border-radius: 12px;
+            margin-top: 16px;
+            font-size: 1.2em;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .circuit-board {
+            background: #2d3436;
+            border-radius: 16px;
+            padding: 20px;
+            margin: 18px 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .led-display {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #636e72;
+            border: 3px solid #b2bec3;
+            transition: all 0.15s;
+        }
+
+        .led-display.on {
+            background: #fdcb6e;
+            border-color: #f9ca24;
+            box-shadow: 0 0 20px #f9ca24, 0 0 40px #fdcb6e, 0 0 60px rgba(253,203,110,0.4);
+        }
+
+        .wire {
+            width: 40px;
+            height: 4px;
+            background: #636e72;
+            border-radius: 2px;
+            transition: background 0.3s;
+        }
+
+        .wire.active {
+            background: #00b894;
+            box-shadow: 0 0 8px rgba(0,184,148,0.5);
+        }
+
+        .mixed-theme {
+            background: linear-gradient(135deg, #2d3436 0%, #0984e3 100%) !important;
+        }
+
+        .ultra-beam {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: repeating-linear-gradient(90deg, #0984e3 0px, #0984e3 8px, transparent 8px, transparent 16px);
+            transform: translateY(-50%);
+            opacity: 0.4;
+            border-radius: 2px;
+        }
+
+        .ultra-beam.active {
+            animation: ultraPulse 0.5s ease-in-out infinite;
+            opacity: 1;
+        }
+
+        @keyframes ultraPulse {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        .ultra-object {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 40px;
+            height: 40px;
+            background: #636e72;
+            border: 2px solid #b2bec3;
+            border-radius: 8px;
+            cursor: grab;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: left 0.1s;
+            user-select: none;
+            z-index: 2;
+        }
+
+        .ultra-object:active {
+            cursor: grabbing;
+        }
+
+        .circuit-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .component {
+            background: #1e272e;
+            border: 2px solid #3d4852;
+            border-radius: 12px;
+            padding: 14px 20px;
+            text-align: center;
+            min-width: 100px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .component:hover { border-color: #6c5ce7; transform: scale(1.05); }
+        .component.active { border-color: #00b894; background: #00b89420; }
+        .component .comp-icon { font-size: 2em; margin-bottom: 6px; }
+        .component .comp-name { font-size: 0.85em; color: #d2dae2; }
+        .component .comp-value { font-size: 0.75em; color: #636e72; }
+
+        .wire {
+            width: 40px;
+            height: 4px;
+            background: #636e72;
+            border-radius: 2px;
+        }
+
+        .wire.active { background: #00b894; box-shadow: 0 0 8px #00b89480; }
+
+        .led-display {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #636e72;
+            border: 2px solid #3d4852;
+            transition: all 0.3s;
+        }
+
+        .led-display.on { background: #ff0000; box-shadow: 0 0 15px #ff000080; }
+
+        footer {
+            text-align: center;
+            padding: 35px;
+            color: white;
+            opacity: 0.95;
+        }
+
+        .divider {
+            height: 3px;
+            background: linear-gradient(90deg, #6c5ce7, #a29bfe, #74b9ff);
+            border-radius: 2px;
+            margin: 30px 0;
+        }
+
+        @media (max-width: 650px) {
+            header h1 { font-size: 1.8em; }
+            .section { padding: 22px; }
+            .properties { grid-template-columns: 1fr; }
+        }
+
+        @media (min-width: 1200px) {
+            header h1 { font-size: 3em; }
+            header p { font-size: 1.35em; }
+            .section { padding: 45px; }
+            .section h2 { font-size: 2em; }
+            .properties { grid-template-columns: repeat(3, 1fr); gap: 24px; }
+            .property-card { padding: 28px; }
+        }
+
+        @media (min-width: 1500px) {
+            header h1 { font-size: 3.4em; }
+            .section h2 { font-size: 2.2em; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="badge">Урок 2 из 3</div>
+        <h1>⚙️ Механика и схемотехника</h1>
+        <p>Интерактивный урок информатики для 10-11 классов. Узнаем, как устроены роботы изнутри — моторы, шестерни и электроника</p>
+        <div class="badge">📚 Информатика | Робототехника | Электроника</div>
+    </header>
+
+    <div class="container">
+
+        <!-- ============================================ -->
+        <!-- СЕКЦИЯ 1: Основы механики -->
+        <!-- ============================================ -->
+        <div class="section">
+            <h2><span>1.</span> Основы механики в робототехнике</h2>
+
+            <div class="definition">
+                <strong>Механика</strong> — раздел физики, изучающий движение тел и силы, действующие на них. В робототехнике механика определяет, как робот двигается, поднимает предметы и взаимодействует с средой.
+            </div>
+
+            <h3>Ключевые компоненты механики</h3>
+            <div class="properties">
+                <div class="property-card mech">
+                    <h4>⚙️ Шестерни</h4>
+                    <p>Передают и преобразуют вращательное движение. Зубчатые колёса с разным числом зубьев создают передаточное число</p>
+                </div>
+                <div class="property-card mech">
+                    <h4>🔧 Рычаги</h4>
+                    <p>Усиливают или изменяют направление силы. Опора, плечо и точка приложения — основа любого рычага</p>
+                </div>
+                <div class="property-card mech">
+                    <h4>🔌 Валы и подшипники</h4>
+                    <p>Передают вращение от мотора к механизмам. Подшипники снижают трение</p>
+                </div>
+                <div class="property-card mech">
+                    <h4>⛓️ Ремни и цепи</h4>
+                    <p>Связывают удалённые валы. Гибкая передача на большие расстояния</p>
+                </div>
+                <div class="property-card mech">
+                    <h4>🎯 Сервоприводы</h4>
+                    <p>Мотор с обратной связью. Точно устанавливает угол поворота (0–180°)</p>
+                </div>
+                <div class="property-card mech">
+                    <h4>🔩 Линейные actuаторы</h4>
+                    <p>Преобразуют вращение в поступательное движение. Шток выдвигается и задвигается</p>
+                </div>
+            </div>
+
+            <h3>Примеры из жизни</h3>
+            <ul class="examples-list">
+                <li class="mech-item">
+                    <span class="icon">🤖</span>
+                    <div><strong>Робот-пылесос</strong> — два независимых колеса + сервопривод щётки. Механика обеспечивает маневренность</div>
+                </li>
+                <li class="mech-item">
+                    <span class="icon">🦾</span>
+                    <div><strong>Промышленный манипулятор</strong> — 6 сервоприводов, каждый управляет суставом. Шестерни передают крутящий момент</div>
+                </li>
+                <li class="mech-item">
+                    <span class="icon">🚗</span>
+                    <div><strong>Автопилот</strong> — рулевая рейка (линейный actuator), тормоза (гидравлика), подвеска (пружины + амортизаторы)</div>
+                </li>
+            </ul>
+
+            <div class="note mech-note">
+                <strong>⚙️ Факт:</strong> Промышленный робот Fanuc M-2000iA поднимает груз до 2300 кг! Секрет — мощные сервоприводы и прочная шестерёнчатая передача из hardened steel.
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- СЕКЦИЯ 2: Шестерни и передаточное число -->
+        <!-- ============================================ -->
+        <div class="section">
+            <h2><span>2.</span> Шестерни и передаточное число</h2>
+
+            <div class="definition mech-definition">
+                <strong>Передаточное число (i)</strong> — отношение числа зубьев ведомой шестерни (Z₂) к числу зубьев ведущей (Z₁): <strong>i = Z₂ / Z₁</strong>. Если i > 1 — момент усиливается, скорость падает. Если i < 1 — наоборот.
+            </div>
+
+            <h3>Закон сохранения энергии в шестернях</h3>
+            <div class="pseudocode">
+<span class="comment">// Мощность на входе = Мощность на выходе (идеально)</span>
+P₁ = M₁ × ω₁ = P₂ = M₂ × ω₂
+
+<span class="comment">// Где:</span>
+<span class="sensor">M₁, M₂</span> — крутящий момент (Н·м)
+<span class="sensor">ω₁, ω₂</span> — угловая скорость (рад/с)
+<span class="action">i = Z₂/Z₁ = ω₁/ω₂ = M₂/M₁</span>
+            </div>
+
+            <h3>Типы зубчатых передач</h3>
+            <table class="complexity-table">
+                <tr>
+                    <th>Тип</th>
+                    <th>Описание</th>
+                    <th>Применение</th>
+                </tr>
+                <tr>
+                    <td><strong>Цилиндрические</strong></td>
+                    <td>Оси параллельны. Самый простой тип</td>
+                    <td>Редукторы моторов</td>
+                </tr>
+                <tr>
+                    <td><strong>Конические</strong></td>
+                    <td>Оси пересекаются под углом 90°</td>
+                    <td>Дифференциал автомобиля</td>
+                </tr>
+                <tr>
+                    <td><strong>Червячные</strong></td>
+                    <td>Большое передаточное число (1:20–1:300). Самоблокирующиеся</td>
+                    <td>Подъёмники, лифты</td>
+                </tr>
+                <tr>
+                    <td><strong>Реечные</strong></td>
+                    <td>Вращательное → поступательное</td>
+                    <td>Рулевое управление</td>
+                </tr>
+            </table>
+
+            <div class="note important">
+                <strong>⚠️ Важно:</strong> В реальном мире КПД шестеренчатой передачи 90–98%. Остальное — потери на трение и нагрев. Для червячных — КПД может быть 40–60%!
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- СЕКЦИЯ 3: Калькулятор передаточного числа -->
+        <!-- ============================================ -->
+        <div class="visual-task mech-theme">
+            <h3>⚙️ Интерактивное задание: Калькулятор шестерен</h3>
+
+            <div class="task-area">
+                <div class="task-description">
+                    <strong>Задание:</strong> Рассчитайте передаточное число, крутящий момент и скорость на выходе. Подберите шестерни для робота!
+                </div>
+
+                <div class="calc-area">
+                    <div class="calc-row">
+                        <label>Ведущая шестерня (Z₁):</label>
+                        <input type="number" id="z1Input" value="12" min="1" max="100" onchange="calcGears()">
+                    </div>
+                    <div class="calc-row">
+                        <label>Ведомая шестерня (Z₂):</label>
+                        <input type="number" id="z2Input" value="48" min="1" max="100" onchange="calcGears()">
+                    </div>
+                    <div class="calc-row">
+                        <label>Мощность мотора (Вт):</label>
+                        <input type="number" id="powerInput" value="10" min="1" max="1000" onchange="calcGears()">
+                    </div>
+                    <div class="calc-row">
+                        <label>Скорость мотора (об/мин):</label>
+                        <input type="number" id="rpmInput" value="300" min="1" max="10000" onchange="calcGears()">
+                    </div>
+
+                    <div class="calc-result" id="gearResult">
+                        Передаточное число: 4.00 | Момент: 1.27 Н·м | Скорость: 75 об/мин
+                    </div>
+                </div>
+
+                <div class="controls">
+                    <button class="btn btn-secondary" onclick="resetGears()">🔄 Сбросить</button>
+                    <button class="hint-toggle" onclick="toggleHint('gearHint')">💡 Как рассчитать?</button>
+                </div>
+
+                <div class="hint-box" id="gearHint">
+                    <strong>Формулы:</strong><br>
+                    i = Z₂ / Z₁ (передаточное число)<br>
+                    M₂ = M₁ × i × КПД (крутящий момент)<br>
+                    n₂ = n₁ / i (скорость на выходе)<br>
+                    M₁ = P / (2π × n₁/60) (момент мотора)
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- СЕКЦИЯ 4: Электрические компоненты -->
+        <!-- ============================================ -->
+        <div class="section">
+            <h2><span>3.</span> Электрические компоненты</h2>
+
+            <div class="definition elec-definition">
+                <strong>Электроника</strong> — наука об электрических цепях и компонентах. Каждый робот работает на электричестве: от батареек, аккумуляторов или от сети.
+            </div>
+
+            <h3>Основные компоненты</h3>
+            <div class="sensor-card">
+                <div class="sensor-item">
+                    <div class="sensor-icon">⚡</div>
+                    <h4>Резистор</h4>
+                    <p>Ограничивает ток. Сопротивление измеряется в Омах (Ω). Цветовая маркировка определяет номинал.</p>
+                </div>
+                <div class="sensor-item">
+                    <div class="sensor-icon">🔋</div>
+                    <h4>Конденсатор</h4>
+                    <p>Накапливает заряд. Ёмкость в Фарадах (Ф). Фильтрация помех, задержка времени.</p>
+                </div>
+                <div class="sensor-item">
+                    <div class="sensor-icon">💡</div>
+                    <h4>Светодиод (LED)</h4>
+                    <p>Светит при прохождении тока. Напряжение 1.8–3.3В. Обязательно нужен резистор!</p>
+                </div>
+                <div class="sensor-item">
+                    <div class="sensor-icon">🔌</div>
+                    <h4>Транзистор</h4>
+                    <p>Электронный ключ. Управляет большим током малым сигналом. NPN и PNP.</p>
+                </div>
+                <div class="sensor-item">
+                    <div class="sensor-icon">🔧</div>
+                    <h4>Микроконтроллер</h4>
+                    <p>«Мозг» робота. Arduino, ESP32, STM32 — читают датчики и управляют моторами.</p>
+                </div>
+                <div class="sensor-item">
+                    <div class="sensor-icon">📡</div>
+                    <h4>Драйвер мотора</h4>
+                    <p>Управляет мощными моторами через микроконтроллер. L298N, TB6612 — популярные модели.</p>
+                </div>
+            </div>
+
+            <div class="note elec-note">
+                <strong>⚡ Факт:</strong> Arduino Uno потребляет всего 50 мА тока. А сервопривод SG90 — до 750 мА! Поэтому для моторов нужен отдельный источник питания.
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- СЕКЦИЯ 5: Закон Ома — интерактив -->
+        <!-- ============================================ -->
+        <div class="visual-task elec-theme">
+            <h3>⚡ Интерактивное задание: Закон Ома</h3>
+
+            <div class="task-area">
+                <div class="task-description">
+                    <strong>Задание:</strong> Рассчитайте ток, напряжение или сопротивление. Постройте электрическую цепь!
+                </div>
+
+                <div class="calc-area">
+                    <div class="calc-row">
+                        <label>Напряжение (V):</label>
+                        <input type="number" id="voltageInput" value="5" min="0" max="100" step="0.1" onchange="calcOhm()">
+                    </div>
+                    <div class="calc-row">
+                        <label>Сопротивление (Ω):</label>
+                        <input type="number" id="resistanceInput" value="220" min="1" max="100000" onchange="calcOhm()">
+                    </div>
+                    <div class="calc-row">
+                        <label>Рассчитать:</label>
+                        <select id="calcMode" onchange="calcOhm()">
+                            <option value="current">Ток (I = V/R)</option>
+                            <option value="voltage">Напряжение (V = I×R)</option>
+                            <option value="resistance">Сопротивление (R = V/I)</option>
+                        </select>
+                    </div>
+
+                    <div class="calc-result" id="ohmResult">
+                        Ток: 22.73 мА | Мощность: 0.11 Вт
+                    </div>
+                </div>
+
+                <div class="controls">
+                    <button class="btn btn-secondary" onclick="resetOhm()">🔄 Сбросить</button>
+                    <button class="hint-toggle" onclick="toggleHint('ohmHint')">💡 Закон Ома</button>
+                </div>
+
+                <div class="hint-box" id="ohmHint">
+                    <strong>Закон Ома:</strong> V = I × R<br>
+                    V — напряжение (Вольты), I — ток (Амперы), R — сопротивление (Омы)<br>
+                    <strong>Мощность:</strong> P = V × I (Ватты)
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- СЕКЦИЯ 6: Arduino — интерактив -->
+        <!-- ============================================ -->
+        <div class="section">
+            <h2><span>4.</span> Arduino: мозг робота</h2>
+
+            <div class="definition">
+                <strong>Arduino</strong> — открытая электронная платформа на базе микроконтроллера. Программируется на C/C++. Имеет цифровые и аналоговые входы/выходы для подключения датчиков и актуаторов.
+            </div>
+
+            <h3>Популярные платформы</h3>
+            <table class="complexity-table">
+                <tr>
+                    <th>Плата</th>
+                    <th>Процессор</th>
+                    <th>Цифровые пины</th>
+                    <th>Применение</th>
+                </tr>
+                <tr>
+                    <td><strong>Arduino Uno</strong></td>
+                    <td>ATmega328P (16 МГц)</td>
+                    <td>14</td>
+                    <td>Обучение, прототипы</td>
+                </tr>
+                <tr>
+                    <td><strong>Arduino Mega</strong></td>
+                    <td>ATmega2560 (16 МГц)</td>
+                    <td>54</td>
+                    <td>Сложные проекты, манипуляторы</td>
+                </tr>
+                <tr>
+                    <td><strong>ESP32</strong></td>
+                    <td>Xtensa LX6 (240 МГц)</td>
+                    <td>34</td>
+                    <td>Wi-Fi/Bluetooth, IoT-роботы</td>
+                </tr>
+                <tr>
+                    <td><strong>Raspberry Pi Pico</strong></td>
+                    <td>RP2040 (133 МГц)</td>
+                    <td>26</td>
+                    <td>Микропитание, датчики</td>
+                </tr>
+            </table>
+
+            <h3>Пример кода: мигание светодиодом</h3>
+            <div class="code-block">
+<span class="line-num">1</span><span class="code-comment">// Подключаем светодиод к пину 13</span>
+<span class="line-num">2</span><span class="code-keyword">const int</span> ledPin = 13;
+<span class="line-num">3</span>
+<span class="line-num">4</span><span class="code-keyword">void</span> <span class="code-func">setup</span>() {
+<span class="line-num">5</span>  <span class="code-func">pinMode</span>(ledPin, OUTPUT);
+<span class="line-num">6</span>}
+<span class="line-num">7</span>
+<span class="line-num">8</span><span class="code-keyword">void</span> <span class="code-func">loop</span>() {
+<span class="line-num">9</span>  <span class="code-func">digitalWrite</span>(ledPin, HIGH);  <span class="code-comment">// включить</span>
+<span class="line-num">10</span>  <span class="code-func">delay</span>(1000);                 <span class="code-comment">// ждать 1 сек</span>
+<span class="line-num">11</span>  <span class="code-func">digitalWrite</span>(ledPin, LOW);   <span class="code-comment">// выключить</span>
+<span class="line-num">12</span>  <span class="code-func">delay</span>(1000);
+<span class="line-num">13</span>}
+            </div>
+
+            <h3>Схема подключения сервопривода</h3>
+            <div class="code-block">
+<span class="line-num">1</span><span class="code-comment">// Управление сервоприводом через Arduino</span>
+<span class="line-num">2</span><span class="code-keyword">#include</span> &lt;Servo.h&gt;
+<span class="line-num">3</span>
+<span class="line-num">4</span>Servo myServo;
+<span class="line-num">5</span><span class="code-keyword">const int</span> servoPin = 9;
+<span class="line-num">6</span>
+<span class="line-num">7</span><span class="code-keyword">void</span> <span class="code-func">setup</span>() {
+<span class="line-num">8</span>  myServo.<span class="code-func">attach</span>(servoPin);
+<span class="line-num">9</span>}
+<span class="line-num">10</span>
+<span class="line-num">11</span><span class="code-keyword">void</span> <span class="code-func">loop</span>() {
+<span class="line-num">12</span>  myServo.<span class="code-func">write</span>(0);     <span class="code-comment">// влево</span>
+<span class="line-num">13</span>  <span class="code-func">delay</span>(1000);
+<span class="line-num">14</span>  myServo.<span class="code-func">write</span>(90);    <span class="code-comment">// центр</span>
+<span class="line-num">15</span>  <span class="code-func">delay</span>(1000);
+<span class="line-num">16</span>  myServo.<span class="code-func">write</span>(180);   <span class="code-comment">// вправо</span>
+<span class="line-num">17</span>  <span class="code-func">delay</span>(1000);
+<span class="line-num">18</span>}
+            </div>
+
+            <div class="note robot-note">
+                <strong>🔧 Факт:</strong> На Arduino Uno можно подключить до 12 сервоприводов одновременно! Каждый управляется ШИМ (PWM) сигналом на соответствующем пине.
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- СЕКЦИЯ 6.1: Симуляция Arduino -->
+        <!-- ============================================ -->
+        <div class="visual-task mixed-theme">
+            <h3>🔌 Симуляция: Arduino в действии</h3>
+
+            <div class="task-area">
+                <div class="task-description">
+                    <strong>Симуляция 1:</strong> Нажмите «Запустить» и наблюдайте, как мигает светодиод на пине 13. Используйте ползунок для изменения скорости.
+                </div>
+
+                <div class="circuit-board" id="ledCircuit">
+                    <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap; justify-content:center;">
+                        <div style="background:#0984e3; color:white; padding:14px 20px; border-radius:12px; font-weight:bold; font-size:1.1em; min-width:140px; text-align:center;">
+                            Arduino Uno
+                        </div>
+                        <div class="wire" id="ledWire"></div>
+                        <div style="text-align:center;">
+                            <div style="font-size:0.85em; color:#636e72; margin-bottom:4px;">Пин 13</div>
+                            <div style="background:#636e72; padding:6px 12px; border-radius:8px; font-size:0.9em; color:#d2dae2;">220Ω</div>
+                        </div>
+                        <div class="wire" id="ledWire2"></div>
+                        <div style="text-align:center;">
+                            <div style="font-size:0.85em; color:#636e72; margin-bottom:4px;">LED</div>
+                            <div class="led-display" id="simLed"></div>
+                        </div>
+                        <div class="wire" id="ledWire3"></div>
+                        <div style="background:#2d3436; color:#636e72; padding:6px 12px; border-radius:8px; font-size:0.9em;">GND</div>
+                    </div>
+
+                    <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; justify-content:center; margin-top:16px;">
+                        <button class="btn btn-success" onclick="startLedSim()">▶️ Запустить</button>
+                        <button class="btn btn-secondary" onclick="stopLedSim()">⏹ Стоп</button>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <label style="font-size:0.95em;">Скорость:</label>
+                            <input type="range" id="ledSpeed" min="100" max="2000" value="500" step="100" onchange="updateLedSpeed()" style="width:120px;">
+                            <span id="ledSpeedLabel" style="font-size:0.9em; min-width:50px;">500 мс</span>
+                        </div>
+                    </div>
+
+                    <div style="font-size:0.95em; color:#636e72; text-align:center;" id="ledStatus">LED выключен | digitalWrite(13, LOW)</div>
+                </div>
+
+                <div class="divider"></div>
+
+                <div class="task-description">
+                    <strong>Симуляция 2:</strong> Управление сервоприводом. Введите угол или используйте ползунок.
+                </div>
+
+                <div class="circuit-board" id="servoCircuit">
+                    <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap; justify-content:center;">
+                        <div style="background:#0984e3; color:white; padding:14px 20px; border-radius:12px; font-weight:bold; font-size:1.1em; min-width:140px; text-align:center;">
+                            Arduino Uno
+                        </div>
+                        <div class="wire active" id="servoWire"></div>
+                        <div style="text-align:center;">
+                            <div style="font-size:0.85em; color:#636e72; margin-bottom:4px;">Пин 9 (PWM)</div>
+                        </div>
+                        <div class="wire active" id="servoWire2"></div>
+                        <div style="text-align:center;">
+                            <div style="font-size:0.85em; color:#636e72; margin-bottom:4px;">Сервопривод SG90</div>
+                            <div style="position:relative; width:80px; height:100px; margin:0 auto;">
+                                <div style="background:#2d3436; width:80px; height:80px; border-radius:50%; border:3px solid #3d4852; position:relative;">
+                                    <div id="servoArm" style="position:absolute; top:50%; left:50%; width:4px; height:35px; background:#00b894; transform-origin:bottom center; transform:translate(-50%, -100%) rotate(0deg); border-radius:2px; transition: transform 0.3s ease;"></div>
+                                    <div style="position:absolute; top:50%; left:50%; width:8px; height:8px; background:#636e72; border-radius:50%; transform:translate(-50%, -50%);"></div>
+                                </div>
+                                <div style="text-align:center; margin-top:4px; font-size:1.2em; font-weight:bold; color:white;" id="servoAngleLabel">0°</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; justify-content:center; margin-top:16px;">
+                        <button class="btn btn-success" onclick="startServoSweep()">▶️ Sweep</button>
+                        <button class="btn btn-secondary" onclick="stopServoSweep()">⏹ Стоп</button>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <label style="font-size:0.95em;">Угол:</label>
+                            <input type="range" id="servoSlider" min="0" max="180" value="0" oninput="setServoAngle(this.value)" style="width:160px;">
+                            <input type="number" id="servoAngleInput" value="0" min="0" max="180" onchange="setServoAngle(this.value)" style="width:70px; padding:6px 10px; border-radius:8px; border:2px solid #3d4852; background:#2d3436; color:#d2dae2; font-size:1em;">
+                        </div>
+                    </div>
+
+                    <div style="font-size:0.95em; color:#636e72; text-align:center;" id="servoStatus">myServo.write(0) | Позиция: 0°</div>
+                </div>
+
+                <div class="divider"></div>
+
+                <div class="task-description">
+                    <strong>Симуляция 3:</strong> Ультразвуковой датчик HC-SR04. Перемещайте объект мышкой, чтобы изменить расстояние.
+                </div>
+
+                <div class="circuit-board" id="ultraCircuit">
+                    <div style="display:flex; align-items:flex-end; gap:20px; flex-wrap:wrap; justify-content:center;">
+                        <div style="text-align:center;">
+                            <div style="font-size:0.85em; color:#636e72; margin-bottom:4px;">HC-SR04</div>
+                            <div style="position:relative; width:100px; height:50px; margin:0 auto;">
+                                <div style="background:#0984e3; width:100px; height:50px; border-radius:8px; display:flex; align-items:center; justify-content:center; gap:8px; border:2px solid #74b9ff;">
+                                    <div style="background:#2d3436; width:22px; height:22px; border-radius:50%; border:2px solid #636e72;"></div>
+                                    <div style="background:#2d3436; width:22px; height:22px; border-radius:50%; border:2px solid #636e72;"></div>
+                                </div>
+                                <div style="font-size:0.7em; color:#636e72; text-align:center; margin-top:2px;">T← | →R</div>
+                            </div>
+                        </div>
+
+                        <div style="position:relative; height:60px; flex:1; min-width:200px; max-width:400px;">
+                            <div class="ultra-beam" id="ultraBeam"></div>
+                            <div class="ultra-object" id="ultraObject" onmousedown="startDragObject(event)">
+                                <div style="font-size:0.8em; color:#636e72;">📦</div>
+                            </div>
+                            <div style="position:absolute; bottom:-20px; left:0; right:0; text-align:center;">
+                                <span style="font-size:0.9em; color:#d2dae2;" id="ultraDistance">25 см</span>
+                            </div>
+                        </div>
+
+                        <div style="text-align:center; min-width:120px;">
+                            <div style="background:#2d3436; border:2px solid #3d4852; border-radius:10px; padding:10px;">
+                                <div style="font-size:0.85em; color:#636e72;">Расстояние</div>
+                                <div style="font-size:1.8em; font-weight:bold; color:#00b894;" id="ultraResult">25</div>
+                                <div style="font-size:0.85em; color:#636e72;">см</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; justify-content:center; margin-top:16px;">
+                        <button class="btn btn-success" onclick="startUltraScan()">▶️ Измерить</button>
+                        <button class="btn btn-secondary" onclick="stopUltraScan()">⏹ Стоп</button>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <label style="font-size:0.95em;">Объект:</label>
+                            <input type="range" id="ultraSlider" min="2" max="200" value="25" oninput="moveUltraObject(this.value)" style="width:160px;">
+                            <span id="ultraSliderLabel" style="font-size:0.9em; min-width:40px;">25</span>
+                        </div>
+                    </div>
+
+                    <div style="font-size:0.95em; color:#636e72; text-align:center;" id="ultraStatus">Готово | Trig → HIGH/LOW | Echo → время</div>
+
+                    <div style="background:#1e272e; border-radius:10px; padding:12px; margin-top:8px; width:100%;">
+                        <div style="font-size:0.85em; color:#636e72; margin-bottom:6px;">Код Arduino:</div>
+                        <div style="font-family:monospace; font-size:0.85em; color:#d2dae2; line-height:1.6;">
+                            <span style="color:#e17055;">long</span> duration, cm;<br>
+                            digitalWrite(trig, LOW); delayMicroseconds(2);<br>
+                            digitalWrite(trig, HIGH); delayMicroseconds(10);<br>
+                            digitalWrite(trig, LOW);<br>
+                            duration = pulseIn(echo, HIGH);<br>
+                            cm = duration / 29 / 2;  <span style="color:#636e72;">// скорость звука</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="controls">
+                    <button class="hint-toggle" onclick="toggleHint('simHint')">💡 Как это работает?</button>
+                </div>
+
+                <div class="hint-box" id="simHint">
+                    <strong>Светодиод:</strong> digitalWrite(pin, HIGH) — подаёт 5В на пин. Ток течёт через резистор и LED. Резистор 220Ω защищает LED от перегорания (I = 5В/220Ω ≈ 23мА).<br><br>
+                    <strong>Сервопривод:</strong> Управляется ШИМ сигналом (50 Гц). Длина импульса 1мс = 0°, 1.5мс = 90°, 2мс = 180°. Серво содержит мотор, редуктор и потенциометр обратной связи.<br><br>
+                    <strong>Ультразвуковой датчик:</strong> Отправляет ультразвуковой импульс (Trig = HIGH 10мкс). Волна отражается от объекта и возвращается (Echo). Время полёта делится на скорость звука (343 м/с): расстояние = время / 29 / 2 (см).</div>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- СЕКЦИЯ 7: Викторина по электронике -->
+        <!-- ============================================ -->
+        <div class="section">
+            <h2><span>5.</span> Викторина: электроника и механика</h2>
+
+            <p>Проверьте знания — выберите правильный ответ:</p>
+
+            <div class="quiz-area" id="mechQuiz">
+                <div class="quiz-question" data-correct="1">
+                    <h4>1. Какой компонент ограничивает ток в цепи?</h4>
+                    <div class="quiz-options">
+                        <div class="quiz-option" onclick="checkMechAnswer(this, 0)">🔋 Конденсатор</div>
+                        <div class="quiz-option" onclick="checkMechAnswer(this, 1)">⚡ Резистор</div>
+                        <div class="quiz-option" onclick="checkMechAnswer(this, 2)">💡 Светодиод</div>
+                        <div class="quiz-option" onclick="checkMechAnswer(this, 3)">🔌 Транзистор</div>
+                    </div>
+                </div>
+
+                <div class="quiz-question" data-correct="2">
+                    <h4>2. Если передаточное число i = 4, то крутящий момент:</h4>
+                    <div class="quiz-options">
+                        <div class="quiz-option" onclick="checkMechAnswer(this, 0)">Уменьшается в 4 раза</div>
+                        <div class="quiz-option" onclick="checkMechAnswer(this, 1)">Не меняется</div>
+                        <div class="quiz-option" onclick="checkMechAnswer(this, 2)">Увеличивается в 4 раза</div>
+                        <div class="quiz-option" onclick="checkMechAnswer(this, 3)">Увеличивается в 2 раза</div>
+                    </div>
+                </div>
+
+                <div class="quiz-question" data-correct="0">
+                    <h4>3. Какой компонент накапливает электрический заряд?</h4>
+                    <div class="quiz-options">
+                        <div class="quiz-option" onclick="checkMechAnswer(this, 0)">🔋 Конденсатор</div>
+                        <div class="quiz-option" onclick="checkMechAnswer(this, 1)">⚡ Резистор</div>
+                        <div class="quiz-option" onclick="checkMechAnswer(this, 2)">🔌 Транзистор</div>
+                        <div class="quiz-option" onclick="checkMechAnswer(this, 3)">📡 Драйвер</div>
+                    </div>
+                </div>
+
+                <div class="quiz-question" data-correct="3">
+                    <h4>4. По закону Ома I = V/R. Если V=12В, R=600Ω, то ток равен:</h4>
+                    <div class="quiz-options">
+                        <div class="quiz-option" onclick="checkMechAnswer(this, 0)">72 А</div>
+                        <div class="quiz-option" onclick="checkMechAnswer(this, 1)">7.2 А</div>
+                        <div class="quiz-option" onclick="checkMechAnswer(this, 2)">20 А</div>
+                        <div class="quiz-option" onclick="checkMechAnswer(this, 3)">0.02 А (20 мА)</div>
+                    </div>
+                </div>
+
+                <div class="quiz-question" data-correct="1">
+                    <h4>5. Какой тип передачи самоблокируется?</h4>
+                    <div class="quiz-options">
+                        <div class="quiz-option" onclick="checkMechAnswer(this, 0)">Цилиндрическая</div>
+                        <div class="quiz-option" onclick="checkMechAnswer(this, 1)">Червячная</div>
+                        <div class="quiz-option" onclick="checkMechAnswer(this, 2)">Коническая</div>
+                        <div class="quiz-option" onclick="checkMechAnswer(this, 3)">Реечная</div>
+                    </div>
+                </div>
+
+                <div class="quiz-question" data-correct="2">
+                    <h4>6. Какой компонент управляет большим током через малый сигнал?</h4>
+                    <div class="quiz-options">
+                        <div class="quiz-option" onclick="checkMechAnswer(this, 0)">💡 Светодиод</div>
+                        <div class="quiz-option" onclick="checkMechAnswer(this, 1)">⚡ Резистор</div>
+                        <div class="quiz-option" onclick="checkMechAnswer(this, 2)">🔌 Транзистор</div>
+                        <div class="quiz-option" onclick="checkMechAnswer(this, 3)">🔋 Конденсатор</div>
+                    </div>
+                </div>
+
+                <div class="score" id="mechScore">Правильных ответов: 0 / 6</div>
+                <div class="step-indicator" id="mechDots">
+                    <div class="step-dot active"></div>
+                    <div class="step-dot"></div>
+                    <div class="step-dot"></div>
+                    <div class="step-dot"></div>
+                    <div class="step-dot"></div>
+                    <div class="step-dot"></div>
+                </div>
+
+                <div class="controls">
+                    <button class="btn btn-secondary" onclick="resetMechQuiz()">🔄 Пройти заново</button>
+                </div>
+
+                <div class="result-message" id="mechResult" style="display:none;"></div>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- СЕКЦИЯ 8: Итоги -->
+        <!-- ============================================ -->
+        <div class="section">
+            <h2><span>6.</span> Итоги урока</h2>
+
+            <h3>Что мы узнали:</h3>
+            <ul class="examples-list">
+                <li>
+                    <span class="icon">⚙️</span>
+                    <div><strong>Шестерни</strong> — передают и преобразуют вращение. Передаточное число i = Z₂/Z₁</div>
+                </li>
+                <li class="mech-item">
+                    <span class="icon">🔧</span>
+                    <div><strong>Механика</strong> — шестерни, рычаги, сервоприводы, actuator'ы — «мышцы» робота</div>
+                </li>
+                <li class="elec-item">
+                    <span class="icon">⚡</span>
+                    <div><strong>Электроника</strong> — резисторы, конденсаторы, транзисторы, светодиоды</div>
+                </li>
+                <li>
+                    <span class="icon">🔧</span>
+                    <div><strong>Закон Ома</strong> — V = I × R. Основа расчёта любых цепей</div>
+                </li>
+                <li>
+                    <span class="icon">🤖</span>
+                    <div><strong>Arduino</strong> — микроконтроллер для управления датчиками и моторами</div>
+                </li>
+                <li>
+                    <span class="icon">📊</span>
+                    <div><strong>Платформы</strong> — Uno для обучения, Mega для сложных, ESP32 для IoT</div>
+                </li>
+            </ul>
+
+            <div class="divider"></div>
+
+            <h3>Домашнее задание:</h3>
+            <div class="definition mech-definition">
+                1. Рассчитайте передаточное число для робота, который должен ехать со скоростью 0.5 м/с при мощности мотора 5 Вт<br><br>
+                2. Определите ток через LED (V=3.3В, VLED=2В) с резистором 150 Ом<br><br>
+                3. Нарисуйте схему подключения двух сервоприводов и ультразвукового датчика к Arduino Uno
+            </div>
+
+            <div class="note robot-note">
+                <strong>📚 Следующий урок:</strong> Урок 3 — «Программирование и алгоритмы управления». Научимся писать программы для роботов на Arduino и Python!
+            </div>
+        </div>
+
+    </div>
+
+    <div class="section" style="text-align: center; padding: 30px 35px;">
+        <h2 style="color: #0984e3; border-bottom-color: #0984e3; justify-content: center;">📚 Другие уроки</h2>
+        <div class="properties" style="margin-top: 20px;">
+            <a href="index.html" class="property-card" style="text-decoration: none; color: white;">
+                <h4>Урок 1</h4>
+                <p>Алгоритмы в робототехнике</p>
+            </a>
+            <a href="index3.html" class="property-card robot" style="text-decoration: none; color: white;">
+                <h4>Урок 3</h4>
+                <p>Программирование роботов</p>
+            </a>
+        </div>
+    </div>
+
+    <footer>
+        <p>⚙️ Информатика 10-11 класс | Робототехника и электроника</p>
+        <p>Механика и схемотехника — основа любого робота</p>
+    </footer>
+
+    <script>
+        // === Калькулятор шестерен ===
+        function calcGears() {
+            const z1 = parseFloat(document.getElementById('z1Input').value) || 1;
+            const z2 = parseFloat(document.getElementById('z2Input').value) || 1;
+            const power = parseFloat(document.getElementById('powerInput').value) || 1;
+            const rpm = parseFloat(document.getElementById('rpmInput').value) || 1;
+
+            const i = z2 / z1;
+            const m1 = power / (2 * Math.PI * rpm / 60);
+            const m2 = m1 * i * 0.95;
+            const rpm2 = rpm / i;
+
+            document.getElementById('gearResult').textContent =
+                `Передаточное число: ${i.toFixed(2)} | Момент: ${m2.toFixed(2)} Н·м | Скорость: ${rpm2.toFixed(1)} об/мин`;
+        }
+
+        function resetGears() {
+            document.getElementById('z1Input').value = 12;
+            document.getElementById('z2Input').value = 48;
+            document.getElementById('powerInput').value = 10;
+            document.getElementById('rpmInput').value = 300;
+            calcGears();
+        }
+
+        // === Закон Ома ===
+        function calcOhm() {
+            const v = parseFloat(document.getElementById('voltageInput').value) || 0;
+            const r = parseFloat(document.getElementById('resistanceInput').value) || 1;
+            const mode = document.getElementById('calcMode').value;
+
+            let result = '';
+            if (mode === 'current') {
+                const i = v / r;
+                const p = v * i;
+                result = `Ток: ${(i * 1000).toFixed(2)} мА | Мощность: ${p.toFixed(3)} Вт`;
+            } else if (mode === 'voltage') {
+                const i = r > 0 ? v / r : 0;
+                result = `Напряжение: ${v.toFixed(2)} В | При токе ${(i * 1000).toFixed(2)} мА`;
+            } else {
+                result = `Сопротивление: ${r} Ω | При напряжении ${v} В`;
+            }
+
+            document.getElementById('ohmResult').textContent = result;
+        }
+
+        function resetOhm() {
+            document.getElementById('voltageInput').value = 5;
+            document.getElementById('resistanceInput').value = 220;
+            document.getElementById('calcMode').value = 'current';
+            calcOhm();
+        }
+
+        // === Подсказки ===
+        function toggleHint(id) {
+            const hint = document.getElementById(id);
+            hint.classList.toggle('visible');
+        }
+
+        // === Симуляция: Мигание светодиодом ===
+        let ledInterval = null;
+        let ledOn = false;
+
+        function startLedSim() {
+            stopLedSim();
+            ledOn = false;
+            const speed = parseInt(document.getElementById('ledSpeed').value);
+            document.getElementById('ledStatus').textContent = '🟢 Запуск... digitalWrite(13, HIGH)';
+            document.getElementById('simLed').classList.add('on');
+
+            ledInterval = setInterval(() => {
+                ledOn = !ledOn;
+                const led = document.getElementById('simLed');
+                const status = document.getElementById('ledStatus');
+                if (ledOn) {
+                    led.classList.add('on');
+                    status.textContent = '🟢 LED включён | digitalWrite(13, HIGH)';
+                } else {
+                    led.classList.remove('on');
+                    status.textContent = '⚫ LED выключен | digitalWrite(13, LOW)';
+                }
+            }, speed);
+        }
+
+        function stopLedSim() {
+            if (ledInterval) {
+                clearInterval(ledInterval);
+                ledInterval = null;
+            }
+            document.getElementById('simLed').classList.remove('on');
+            document.getElementById('ledStatus').textContent = '⚫ Остановлено | digitalWrite(13, LOW)';
+        }
+
+        function updateLedSpeed() {
+            const val = document.getElementById('ledSpeed').value;
+            document.getElementById('ledSpeedLabel').textContent = val + ' мс';
+            if (ledInterval) startLedSim();
+        }
+
+        // === Симуляция: Сервопривод ===
+        let servoInterval = null;
+        let servoAngle = 0;
+        let servoDir = 1;
+
+        function setServoAngle(angle) {
+            angle = Math.max(0, Math.min(180, parseInt(angle) || 0));
+            servoAngle = angle;
+            document.getElementById('servoArm').style.transform = `translate(-50%, -100%) rotate(${angle}deg)`;
+            document.getElementById('servoAngleLabel').textContent = angle + '°';
+            document.getElementById('servoSlider').value = angle;
+            document.getElementById('servoAngleInput').value = angle;
+            document.getElementById('servoStatus').textContent = `myServo.write(${angle}) | Позиция: ${angle}°`;
+        }
+
+        function startServoSweep() {
+            stopServoSweep();
+            servoDir = 1;
+            servoInterval = setInterval(() => {
+                servoAngle += servoDir * 2;
+                if (servoAngle >= 180) { servoAngle = 180; servoDir = -1; }
+                if (servoAngle <= 0) { servoAngle = 0; servoDir = 1; }
+                setServoAngle(servoAngle);
+            }, 20);
+        }
+
+        function stopServoSweep() {
+            if (servoInterval) {
+                clearInterval(servoInterval);
+                servoInterval = null;
+            }
+        }
+
+        // === Симуляция: Ультразвуковой датчик HC-SR04 ===
+        let ultraInterval = null;
+        let ultraScanning = false;
+
+        function moveUltraObject(val) {
+            val = Math.max(2, Math.min(200, parseInt(val) || 2));
+            const obj = document.getElementById('ultraObject');
+            const beam = document.getElementById('ultraBeam');
+            const pct = (val / 200) * 80;
+            obj.style.left = `calc(${pct}% - 20px)`;
+            beam.style.width = `${pct}%`;
+            document.getElementById('ultraSliderLabel').textContent = val;
+            document.getElementById('ultraDistance').textContent = val + ' см';
+            document.getElementById('ultraResult').textContent = val;
+        }
+
+        function startUltraScan() {
+            stopUltraScan();
+            ultraScanning = true;
+            document.getElementById('ultraBeam').classList.add('active');
+            document.getElementById('ultraStatus').textContent = '📡 Измерение... Trig → HIGH (10мкс)';
+
+            ultraInterval = setInterval(() => {
+                const cm = parseInt(document.getElementById('ultraSlider').value);
+                const duration = cm * 58;
+                document.getElementById('ultraStatus').textContent =
+                    `📡 Echo: ${duration}мкс → расстояние: ${cm} см`;
+                document.getElementById('ultraResult').textContent = cm;
+                document.getElementById('ultraDistance').textContent = cm + ' см';
+            }, 800);
+        }
+
+        function stopUltraScan() {
+            if (ultraInterval) {
+                clearInterval(ultraInterval);
+                ultraInterval = null;
+            }
+            ultraScanning = false;
+            document.getElementById('ultraBeam').classList.remove('active');
+            document.getElementById('ultraStatus').textContent = '⚫ Остановлено';
+        }
+
+        function startDragObject(e) {
+            e.preventDefault();
+            const circuit = document.getElementById('ultraCircuit');
+            const rect = circuit.getBoundingClientRect();
+
+            function onMove(ev) {
+                const x = (ev.clientX || ev.touches[0].clientX) - rect.left - 60;
+                const pct = Math.max(0, Math.min(1, x / (rect.width - 140)));
+                const cm = Math.round(2 + pct * 198);
+                moveUltraObject(cm);
+                document.getElementById('ultraSlider').value = cm;
+            }
+
+            function onUp() {
+                document.removeEventListener('mousemove', onMove);
+                document.removeEventListener('mouseup', onUp);
+                document.removeEventListener('touchmove', onMove);
+                document.removeEventListener('touchend', onUp);
+            }
+
+            document.addEventListener('mousemove', onMove);
+            document.addEventListener('mouseup', onUp);
+            document.addEventListener('touchmove', onMove);
+            document.addEventListener('touchend', onUp);
+        }
+
+        // === Викторина по механике/электронике ===
+        let mechAnswered = 0;
+        let mechCorrect = 0;
+
+        function checkMechAnswer(option, answerIndex) {
+            const question = option.closest('.quiz-question');
+            const correctIndex = parseInt(question.dataset.correct);
+
+            if (question.classList.contains('answered')) return;
+            question.classList.add('answered');
+            mechAnswered++;
+
+            const options = question.querySelectorAll('.quiz-option');
+            options.forEach(opt => opt.style.pointerEvents = 'none');
+
+            const dots = document.querySelectorAll('#mechDots .step-dot');
+
+            if (answerIndex === correctIndex) {
+                option.classList.add('correct');
+                mechCorrect++;
+                if (dots[mechAnswered - 1]) dots[mechAnswered - 1].classList.add('completed');
+            } else {
+                option.classList.add('incorrect');
+                options[correctIndex].classList.add('correct');
+            }
+
+            document.getElementById('mechScore').textContent = `Правильных ответов: ${mechCorrect} / 6`;
+
+            if (mechAnswered === 6) {
+                setTimeout(() => {
+                    const result = document.getElementById('mechResult');
+                    result.style.display = 'block';
+                    if (mechCorrect === 6) {
+                        result.textContent = '🏆 Отлично! Вы отлично знаете механику и электронику!';
+                        result.className = 'result-message success';
+                    } else if (mechCorrect >= 4) {
+                        result.textContent = `👍 Хорошо! ${mechCorrect}/6 — Почти идеально!`;
+                        result.className = 'result-message success';
+                    } else {
+                        result.textContent = `📚 ${mechCorrect}/6 — Перечитайте материал и попробуйте снова!`;
+                        result.className = 'result-message error';
+                    }
+                }, 500);
+            }
+        }
+
+        function resetMechQuiz() {
+            mechAnswered = 0;
+            mechCorrect = 0;
+            document.getElementById('mechScore').textContent = 'Правильных ответов: 0 / 6';
+            document.getElementById('mechResult').style.display = 'none';
+            document.querySelectorAll('#mechQuiz .quiz-question').forEach(q => {
+                q.classList.remove('answered');
+                q.querySelectorAll('.quiz-option').forEach(o => {
+                    o.classList.remove('correct', 'incorrect');
+                    o.style.pointerEvents = 'auto';
+                });
+            });
+            document.querySelectorAll('#mechDots .step-dot').forEach((d, i) => {
+                d.classList.remove('completed');
+                d.classList.toggle('active', i === 0);
+            });
+        }
+
+        // === Инициализация ===
+        document.addEventListener('DOMContentLoaded', () => {
+            calcGears();
+            calcOhm();
+        });
+    </script>
+</body>
+</html>
